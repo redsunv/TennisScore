@@ -4,12 +4,12 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean;
 
 import javax.sql.DataSource;
+import java.util.Properties;
 
 
 @Configuration
@@ -35,6 +35,10 @@ public class DatabaseConfig {
     @Value("${hibernate.show_sql}")
     private String showSql;
 
+    @Value("${hibernate.hbm2ddl.auto}")
+    private String hbm2ddlAuto;
+
+
     @Bean
     public HikariConfig hikariConfig() {
         HikariConfig hikariConfig = new HikariConfig();
@@ -53,13 +57,21 @@ public class DatabaseConfig {
     }
 
     @Bean
-    public LocalSessionFactoryBean sessionFactory(DataSource dataSource) {
+    public LocalSessionFactoryBean localSessionFactoryBean(DataSource dataSource) {
         LocalSessionFactoryBean sessionFactoryBean = new LocalSessionFactoryBean();
         sessionFactoryBean.setDataSource(dataSource);
         sessionFactoryBean.setPackagesToScan("org.example.tennisscore.entity");
+
+        Properties props = new Properties();
+        props.put("hibernate.dialect", dialect);
+        props.put("hibernate.show_sql", showSql);
+        props.put("hibernate.hbm2ddl.auto", hbm2ddlAuto);
+        sessionFactoryBean.setHibernateProperties(props);
 
         return sessionFactoryBean;
 
 
     }
+
+
 }
