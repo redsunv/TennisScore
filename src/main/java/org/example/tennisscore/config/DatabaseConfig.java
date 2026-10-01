@@ -7,14 +7,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean;
 
 import javax.sql.DataSource;
 
 
 @Configuration
-@ComponentScan("org.example.tennisscore")
+//@ComponentScan("org.example.tennisscore")
 @PropertySource("classpath:application.properties")
 public class DatabaseConfig {
 
@@ -54,7 +53,7 @@ public class DatabaseConfig {
     }
 
     @Bean
-    public LocalSessionFactoryBean sessionFactoryBean(DataSource dataSource) {
+    public LocalSessionFactoryBean sessionFactory(DataSource dataSource) {
         LocalSessionFactoryBean sessionFactoryBean = new LocalSessionFactoryBean();
         sessionFactoryBean.setDataSource(dataSource);
         sessionFactoryBean.setPackagesToScan("org.example.tennisscore.entity");
