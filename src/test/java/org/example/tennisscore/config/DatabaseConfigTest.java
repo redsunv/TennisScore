@@ -126,8 +126,12 @@ class DatabaseConfigTest {
         }
     }
 
-}
+    @Test
+    void check() {
+        System.out.println(applicationContext.getBean(SessionFactory.class));
 
+    }
+}
 
 
 

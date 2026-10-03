@@ -2,8 +2,16 @@ package org.example.tennisscore.config;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import lombok.val;
+import org.hibernate.SessionFactory;
+import org.hibernate.boot.Metadata;
+import org.hibernate.boot.MetadataSources;
+import org.hibernate.boot.registry.StandardServiceRegistry;
+import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean;
@@ -56,22 +64,20 @@ public class DatabaseConfig {
         return new HikariDataSource(hikariConfig);
     }
 
+
     @Bean
-    public LocalSessionFactoryBean localSessionFactoryBean(DataSource dataSource) {
-        LocalSessionFactoryBean sessionFactoryBean = new LocalSessionFactoryBean();
-        sessionFactoryBean.setDataSource(dataSource);
-        sessionFactoryBean.setPackagesToScan("org.example.tennisscore.entity");
+    public SessionFactory sessionFactory(DataSource dataSource) {
+        StandardServiceRegistry registry =
+                new StandardServiceRegistryBuilder()
+                        .applySetting("hibernate.connection.datasource", dataSource)
+                        .build();
 
-        Properties props = new Properties();
-        props.put("hibernate.dialect", dialect);
-        props.put("hibernate.show_sql", showSql);
-        props.put("hibernate.hbm2ddl.auto", hbm2ddlAuto);
-        sessionFactoryBean.setHibernateProperties(props);
+        Metadata metadata =
+                new MetadataSources(registry).buildMetadata();
 
-        return sessionFactoryBean;
-
-
+        SessionFactory sessionFactory = metadata.buildSessionFactory();
+        if (sessionFactory == null) throw new RuntimeException("doesn't create SessionFactory");
+        return sessionFactory;
     }
-
 
 }
