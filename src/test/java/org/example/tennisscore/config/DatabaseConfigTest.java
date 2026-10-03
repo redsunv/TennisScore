@@ -13,12 +13,8 @@ import org.springframework.core.env.Environment;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-
-
-
-
-
 import static org.assertj.core.api.Assertions.assertThat;
+
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = DatabaseConfig.class)
@@ -131,6 +127,7 @@ class DatabaseConfigTest {
         System.out.println(applicationContext.getBean(SessionFactory.class));
 
     }
+
 }
 
 

@@ -2,26 +2,22 @@ package org.example.tennisscore.config;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import lombok.val;
+import org.example.tennisscore.entity.Match;
+import org.example.tennisscore.entity.Player;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean;
-
 import javax.sql.DataSource;
-import java.util.Properties;
-
 
 @Configuration
-//@ComponentScan("org.example.tennisscore")
+@ComponentScan("org.example.tennisscore.dao")
 @PropertySource("classpath:application.properties")
 public class DatabaseConfig {
 
@@ -37,14 +33,6 @@ public class DatabaseConfig {
     @Value("${db.password}")
     private String databasePassword;
 
-    @Value("${hibernate.dialect}")
-    private String dialect;
-
-    @Value("${hibernate.show_sql}")
-    private String showSql;
-
-    @Value("${hibernate.hbm2ddl.auto}")
-    private String hbm2ddlAuto;
 
 
     @Bean
@@ -73,7 +61,10 @@ public class DatabaseConfig {
                         .build();
 
         Metadata metadata =
-                new MetadataSources(registry).buildMetadata();
+                new MetadataSources(registry)
+                        .addAnnotatedClass(Player.class)
+                        .addAnnotatedClass(Match.class)
+                        .buildMetadata();
 
         SessionFactory sessionFactory = metadata.buildSessionFactory();
         if (sessionFactory == null) throw new RuntimeException("doesn't create SessionFactory");

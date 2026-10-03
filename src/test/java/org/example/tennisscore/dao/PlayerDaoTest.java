@@ -1,0 +1,60 @@
+package org.example.tennisscore.dao;
+
+import org.example.tennisscore.config.DatabaseConfig;
+import org.example.tennisscore.entity.Player;
+import org.hibernate.SessionFactory;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = DatabaseConfig.class)
+public class PlayerDaoTest {
+
+    @Autowired
+    private PlayerDao playerDao;
+
+    @Autowired
+    private SessionFactory sessionFactory;
+    @Autowired
+    private ApplicationContext applicationContext;
+
+
+    @Test
+    void check() {
+        System.out.println(applicationContext.getBean(PlayerDao.class));
+
+    }
+
+    @Test
+    void findById_shouldReturnSavedPlayer() {
+        Player player = new Player("Test" + System.nanoTime());
+        Player saved = playerDao.save(player);
+
+        Player currentPlayer = playerDao.findById(saved.getId());
+        assertThat(currentPlayer.getId()).isNotNull();
+        assertThat(currentPlayer.getId()).isEqualTo(player.getId());
+        assertThat(currentPlayer.getName()).isEqualTo(saved.getName());
+
+
+    }
+
+    @Test
+    void savePlayer_shouldReturnSavedPlayer() {
+        String name = "Test" + System.nanoTime();
+        Player player = new Player(name);
+        Player saved = playerDao.save(player);
+
+        assertThat(saved.getId()).isEqualTo(player.getId());
+        assertThat(saved.getName()).isEqualTo(name);
+
+
+    }
+
+
+}

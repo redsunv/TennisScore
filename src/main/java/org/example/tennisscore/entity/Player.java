@@ -2,6 +2,7 @@ package org.example.tennisscore.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+
 @Getter
 @Setter
 @NoArgsConstructor
