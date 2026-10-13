@@ -45,9 +45,15 @@ public void delete (Long id){
 
 
     private String normalizeName(String name) {
-        String trimmed = name.trim();
-        String lower = trimmed.toLowerCase();
-        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
+        String[] parts = name.trim().toLowerCase().split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        for (String part : parts) {
+            if (part.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(Character.toUpperCase(part.charAt(0)))
+                    .append(part.substring(1));
+        }
+        return sb.toString();
     }
 
 
