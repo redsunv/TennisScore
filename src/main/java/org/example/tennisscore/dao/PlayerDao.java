@@ -7,6 +7,8 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class PlayerDao {
 
@@ -20,6 +22,15 @@ public class PlayerDao {
     public Player findById(Long id) {
         try (Session session = sessionFactory.openSession()) {
             return session.find(Player.class, id);
+
+        }
+    }
+    public Player findByName(String name) {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                            "FROM Player WHERE name = :name", Player.class)
+                    .setParameter("name", name)
+                    .uniqueResult();
 
         }
     }
@@ -39,6 +50,29 @@ public class PlayerDao {
         }
 
     }
+    public List<Player> findAll() {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery("FROM Player", Player.class).list();
+        }
+
+    }
+    public void delete(Long id) {
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+            try {
+               Player player = session.find(Player.class, id);
+                if (player != null) {
+                    session.remove(player);
+                }
+                transaction.commit();
+            } catch (Exception e) {
+                transaction.rollback();
+                throw e;
+            }
+    }
+}
+
+
 }
 
 
