@@ -2,20 +2,21 @@ package org.example.tennisscore.dao;
 
 import org.example.tennisscore.config.DatabaseConfig;
 import org.example.tennisscore.entity.Player;
-import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 
 import static org.assertj.core.api.Assertions.assertThat;
-
+@TestPropertySource("classpath:application-test.properties")
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = DatabaseConfig.class)
+
 public class PlayerDaoTest {
 
     @Autowired

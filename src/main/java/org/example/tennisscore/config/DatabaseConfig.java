@@ -17,7 +17,11 @@ import org.springframework.context.annotation.PropertySource;
 import javax.sql.DataSource;
 
 @Configuration
-@ComponentScan("org.example.tennisscore.dao")
+@ComponentScan({
+        "org.example.tennisscore.dao",
+        "org.example.tennisscore.service",
+        "org.example.tennisscore.validator"
+})
 @PropertySource("classpath:application.properties")
 public class DatabaseConfig {
 
@@ -32,6 +36,15 @@ public class DatabaseConfig {
 
     @Value("${db.password}")
     private String databasePassword;
+
+    @Value("${hibernate.dialect}")
+    private String hibernateDialect;
+
+    @Value("${hibernate.show_sql}")
+    private String hibernateShowSql;
+
+    @Value("${hibernate.hbm2ddl.auto}")
+    private String hibernateHbm2ddlAuto;
 
 
 
@@ -58,6 +71,9 @@ public class DatabaseConfig {
         StandardServiceRegistry registry =
                 new StandardServiceRegistryBuilder()
                         .applySetting("hibernate.connection.datasource", dataSource)
+                        .applySetting("hibernate.dialect", hibernateDialect)
+                        .applySetting("hibernate.show_sql", hibernateShowSql)
+                        .applySetting("hibernate.hbm2ddl.auto", hibernateHbm2ddlAuto)
                         .build();
 
         Metadata metadata =
