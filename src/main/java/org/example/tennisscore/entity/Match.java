@@ -15,16 +15,19 @@ public class Match {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "player1")
+    @ToString.Exclude
     private Player player1;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "player2")
+    @ToString.Exclude
     private Player player2;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "winner")
+    @ToString.Exclude
     private Player winner;
 
     public Match(Player player1, Player player2, Player winner) {

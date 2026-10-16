@@ -6,8 +6,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
-@AllArgsConstructor
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class PlayerRequestDto {
 
     private String name;
