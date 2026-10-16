@@ -1,6 +1,6 @@
 package org.example.tennisscore.config;
 
-import org.jspecify.annotations.NullMarked;
+
 import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
 
 public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
@@ -15,7 +15,7 @@ public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServlet
     }
 
     @Override
-    protected @NullMarked String[] getServletMappings() {
+    protected String[] getServletMappings() {
         return new String[]{"/"};
     }
 }
