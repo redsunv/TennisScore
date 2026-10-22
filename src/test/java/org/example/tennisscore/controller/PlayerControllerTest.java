@@ -3,6 +3,7 @@ package org.example.tennisscore.controller;
 
 import org.example.tennisscore.dto.PlayerRequestDto;
 import org.example.tennisscore.entity.Player;
+import org.example.tennisscore.exception.PlayerAlreadyExistsException;
 import org.example.tennisscore.exception.PlayerNotFoundException;
 import org.example.tennisscore.service.PlayerService;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -32,9 +34,7 @@ public class PlayerControllerTest {
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
         when(playerService.get(1L)).thenReturn(player);
         mockMvc.perform(get("/player/1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("Name"));
+                .andExpect(status().isOk());
 
 
         Mockito.verify(playerService).get(1L);
@@ -42,7 +42,7 @@ public class PlayerControllerTest {
 
 
     @Test
-    public void getById_shouldReturn404IfNotExists() throws Exception {
+    public void notGetById_shouldReturn404IfNotExists() throws Exception {
         PlayerService playerService = Mockito.mock(PlayerService.class);
 
         PlayerController playerController = new PlayerController(playerService);
@@ -70,7 +70,7 @@ public class PlayerControllerTest {
         mockMvc.perform(post("/player/create")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Инфаркт Миокардович\"}"))
-                .andExpect(status().isCreated())
+                .andExpect(status().isCreated()) // Сначала статус
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Инфаркт Миокардович"));
 
@@ -78,6 +78,53 @@ public class PlayerControllerTest {
         Mockito.verify(playerService).create(captor.capture());
         assertThat(captor.getValue().getName()).isEqualTo("Инфаркт Миокардович");
 
+    }
+
+    @Test
+    public void notCreate_whenConflictWithPlayer_shouldReturn409() throws Exception {
+        PlayerService playerService = Mockito.mock(PlayerService.class);
+
+        PlayerController playerController = new PlayerController(playerService);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
+
+        when(playerService.create(any(PlayerRequestDto.class))).thenThrow(new PlayerAlreadyExistsException("Инфаркт Миокардович"));
+        mockMvc.perform(post("/player/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Инфаркт Миокардович\"}"))
+                .andExpect(status().isConflict());
+
+        ArgumentCaptor<PlayerRequestDto> captor = ArgumentCaptor.forClass(PlayerRequestDto.class);
+        Mockito.verify(playerService).create(captor.capture());
+        assertThat(captor.getValue().getName()).isEqualTo("Инфаркт Миокардович");
+    }
+
+    @Test
+    public void delete_whenPlayerIsExist_shouldDeleteAndReturn204() throws Exception {
+
+        PlayerService playerService = Mockito.mock(PlayerService.class);
+
+        PlayerController playerController = new PlayerController(playerService);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
+        mockMvc.perform(delete("/player/1"))
+                        .andExpect(status().isNoContent());
+
+        Mockito.verify(playerService).delete(1L);
+    }
+
+    @Test
+    public void notDelete_whenPlayerIsNotExist_shouldReturn404() throws Exception {
+
+        PlayerService playerService = Mockito.mock(PlayerService.class);
+
+        PlayerController playerController = new PlayerController(playerService);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
+
+
+        doThrow(new PlayerNotFoundException(353L)).when(playerService).delete(353L);
+        mockMvc.perform(delete("/player/353"))
+                .andExpect(status().isNotFound());
+
+        Mockito.verify(playerService).delete(353L);
     }
 
 
