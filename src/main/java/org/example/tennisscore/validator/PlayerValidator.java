@@ -1,8 +1,10 @@
 package org.example.tennisscore.validator;
 
 import org.example.tennisscore.dto.PlayerRequestDto;
+import org.springframework.stereotype.Component;
 
 
+@Component
 public class PlayerValidator {
 
     public void validateName(PlayerRequestDto request) {

@@ -43,7 +43,6 @@ public void delete (Long id){
 }
 
 
-
     private String normalizeName(String name) {
         String[] parts = name.trim().toLowerCase().split("\\s+");
         StringBuilder sb = new StringBuilder();
