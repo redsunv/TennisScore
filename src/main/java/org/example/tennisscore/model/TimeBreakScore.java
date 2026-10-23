@@ -4,10 +4,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public class TieBreakScore implements Score {
-    private final Map<Side, Integer> points = new HashMap<>();
+public class TimeBreakScore implements Score {
+    Map<Side, Integer> points = new HashMap<>();
 
-    public TieBreakScore() {
+    public TimeBreakScore() {
         points.put(Side.FIRST, 0);
         points.put(Side.SECOND, 0);
     }
