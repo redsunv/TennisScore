@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class TennisMatch {
-    Map<Side,Set> match = new HashMap<>();
+    Map<Side, SetScore> match = new HashMap<>();
 
 
 }
