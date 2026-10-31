@@ -23,7 +23,25 @@ public class GameScoreTest {
                 .containsEntry(Side.FIRST,Point.FORTY)
                 .containsEntry(Side.SECOND,Point.ZERO);
 
-    } @Test
+    }
+    @Test
+    void  addPoint_shouldWinGameWhenOpponentHasLessPoints(){
+
+        gameScore.addPoint(Side.SECOND);
+        gameScore.addPoint(Side.SECOND);
+        gameScore.addPoint(Side.SECOND);
+        gameScore.addPoint(Side.SECOND);
+
+        assertThat(gameScore.isFinished()).isTrue();
+        assertThat(gameScore.winner()).isEqualTo(Optional.of(Side.SECOND));
+        assertThat(gameScore.getPoints())
+                .containsEntry(Side.SECOND,Point.FORTY)
+                .containsEntry(Side.FIRST,Point.ZERO);
+
+    }
+
+
+    @Test
     void  addPoint_shouldWinGameWhenFirstHasThirtyAndSecondHasForty(){
 
         gameScore.addPoint(Side.SECOND);
@@ -113,6 +131,28 @@ void  addPoint_shouldHaveDeuceGameWhenFirstAndSecondHaveTheSamePoints(){
                 .containsEntry(Side.SECOND, Point.ADVANTAGE);
 
         assertThrows(IllegalStateException.class,() -> gameScore.addPoint(Side.FIRST));
+        assertThat(gameScore.getPoints())
+                .containsEntry(Side.FIRST, Point.FORTY)
+                .containsEntry(Side.SECOND, Point.ADVANTAGE);
+
+    } @Test
+    void addPoint_shouldTrowExceptionWhenFirstAndSecondHaveADVANTAGE() {
+        GameScore game = new GameScore();
+       game.getPoints().put(Side.SECOND,Point.ADVANTAGE);
+        game.getPoints().put(Side.FIRST, Point.ADVANTAGE);
+
+        assertThrows(IllegalStateException.class, () -> game.addPoint(Side.FIRST));
+
+
+
+    } @Test
+    void addPoint_shouldTrowExceptionWhenFirstHasADVANTAGEAndSecondHasZero() {
+        GameScore game = new GameScore();
+       game.getPoints().put(Side.SECOND,Point.ZERO);
+        game.getPoints().put(Side.FIRST, Point.ADVANTAGE);
+
+        assertThrows(IllegalStateException.class, () -> game.addPoint(Side.FIRST));
+
 
 
     }

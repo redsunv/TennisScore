@@ -51,8 +51,10 @@ public class GameScore implements Score {
                 if (points.get(side.opposite()).equals(Point.FORTY)) {
                     winnerSide = side;
 
+                }else {
+                    throw new IllegalStateException(
+                            "Некорректное состояние: ADVANTAGE против " + side.opposite());
                 }
-
 
             }
         }
