@@ -101,7 +101,7 @@ public class SetScoreTest {
 
 
     @Test
-    void addGame_firstWinsSetWhen6To4() {
+    void addPoint_firstWinsSetWhen6To4() {
         winGames(Side.FIRST,4);
         winGames(Side.SECOND,4);
         winGames(Side.FIRST,2);
@@ -119,7 +119,7 @@ public class SetScoreTest {
     }
 
     @Test
-    void addGame_sixToFive_setNotFinished() {
+    void addPoint_sixToFive_setNotFinished() {
 
         winGames(Side.FIRST,4);
         winGames(Side.SECOND,3);
@@ -137,7 +137,7 @@ public class SetScoreTest {
     }
 
     @Test
-    void addGame_sixToSix_setNotFinished() {
+    void addPoint_sixToSix_setNotFinished() {
 
         winGames(Side.FIRST, 5);
         winGames(Side.SECOND, 6);
@@ -152,7 +152,7 @@ public class SetScoreTest {
     }
 
     @Test
-    void addGame_fiveToSeven_setFinished() {
+    void addPoint_fiveToSeven_setFinished() {
 
         winGames(Side.FIRST, 3);
         winGames(Side.SECOND, 5);
@@ -197,8 +197,77 @@ public class SetScoreTest {
     }
 
     @Test
-    void isFinished_shouldReturnFalseWhenGameIsNotisFinished() {
+    void isFinished_shouldReturnFalseWhenGameIsNotFinished() {
         assertThat(setScore.isFinished()).isFalse();
+    }
+
+    @Test
+    void addPoint_sixToZero_setFinished() {
+        winGames(Side.FIRST, 6);
+
+        assertThat(setScore.isFinished()).isTrue();
+        assertThat(setScore.winner()).isEqualTo(Optional.of(Side.FIRST));
+        assertThat(setScore.getGames())
+                .containsEntry(Side.FIRST, 6)
+                .containsEntry(Side.SECOND, 0);
+    }
+
+    @Test
+    void addPoint_sevenToFive_setFinished() {
+        winGames(Side.FIRST, 5);
+        winGames(Side.SECOND, 5);
+        winGames(Side.FIRST, 2);
+
+        assertThat(setScore.isFinished()).isTrue();
+        assertThat(setScore.winner()).isEqualTo(Optional.of(Side.FIRST));
+        assertThat(setScore.getGames())
+                .containsEntry(Side.FIRST, 7)
+                .containsEntry(Side.SECOND, 5);
+    }
+
+    @Test
+    void addTieBreakPoints_sevenToSix_setNotFinished() {
+        startTieBreak();
+
+        pointsTieBreak(Side.FIRST, 6);
+        pointsTieBreak(Side.SECOND, 6);
+        pointsTieBreak(Side.FIRST, 1);
+
+        assertThat(setScore.isTieBreak()).isTrue();
+        assertThat(setScore.isFinished()).isFalse();
+        assertThat(setScore.winner()).isEqualTo(Optional.empty());
+        assertThat(setScore.getGames())
+                .containsEntry(Side.FIRST, 6)
+                .containsEntry(Side.SECOND, 6);
+    }
+
+    @Test
+    void addTieBreakPoints_eightToSix_setFinished() {
+        startTieBreak();
+
+        pointsTieBreak(Side.FIRST, 6);
+        pointsTieBreak(Side.SECOND, 6);
+        pointsTieBreak(Side.FIRST, 2);
+
+        assertThat(setScore.isFinished()).isTrue();
+        assertThat(setScore.isTieBreak()).isFalse();
+        assertThat(setScore.winner()).isEqualTo(Optional.of(Side.FIRST));
+        assertThat(setScore.getGames())
+                .containsEntry(Side.FIRST, 7)
+                .containsEntry(Side.SECOND, 6);
+    }
+
+    @Test
+    void addTieBreakPoints_shouldFinishSetWithSecondWinner() {
+        startTieBreak();
+
+        winTieBreaks(Side.SECOND);
+
+        assertThat(setScore.isFinished()).isTrue();
+        assertThat(setScore.winner()).isEqualTo(Optional.of(Side.SECOND));
+        assertThat(setScore.getGames())
+                .containsEntry(Side.FIRST, 6)
+                .containsEntry(Side.SECOND, 7);
     }
 
 }

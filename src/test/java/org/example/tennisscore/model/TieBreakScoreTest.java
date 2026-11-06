@@ -42,6 +42,16 @@ public class TieBreakScoreTest {
     }
 
     @Test
+    void addPoint_eightToSix_shouldFinishWithSecondWinner() {
+        pointsTieBreak(Side.FIRST, 6);
+        pointsTieBreak(Side.SECOND, 6);
+        pointsTieBreak(Side.SECOND, 2);
+
+        assertThat(tieBreakScore.isFinished()).isTrue();
+        assertThat(tieBreakScore.winner()).isEqualTo(Optional.of(Side.SECOND));
+    }
+
+    @Test
     void addPoint_sevenToSix_shouldNotFinish() {
         pointsTieBreak(Side.FIRST, 6);
         pointsTieBreak(Side.SECOND, 6);
@@ -93,7 +103,7 @@ public class TieBreakScoreTest {
     }
 
     @Test
-    void isFinished_shouldReturnFalseWhenGameIsNotisFinished() {
+    void isFinished_shouldReturnFalseWhenGameIsNotFinished() {
         assertThat(tieBreakScore.isFinished()).isFalse();
     }
 

@@ -1,28 +1,35 @@
 package org.example.tennisscore.model;
 
-import lombok.Getter;
 
 import java.util.*;
 
-@Getter
+
 public class TennisMatch implements Score {
 
-    private final Map<Side, Integer> setsWin = new HashMap<>();
+    private final Map<Side, Integer> setsWon = new HashMap<>();
     private final List<SetScore> completedSets = new ArrayList<>();
-    private Side winnerSide;
+
     private SetScore setScore = new SetScore();
+
+    public Map<Side, Integer> getSetsWon() {
+        return Collections.unmodifiableMap(setsWon);
+    }
+
+    public List<SetScore> getCompletedSets() {
+        return Collections.unmodifiableList(completedSets);
+    }
 
 
     public TennisMatch() {
-        setsWin.put(Side.FIRST, 0);
-        setsWin.put(Side.SECOND, 0);
+        setsWon.put(Side.FIRST, 0);
+        setsWon.put(Side.SECOND, 0);
     }
 
 
     @Override
     public void addPoint(Side side) {
         if (isFinished()) {
-            throw new IllegalStateException("Матч завершен, победитель:" + winnerSide);
+            throw new IllegalStateException("Матч завершен, победитель:" + winner().orElseThrow());
         }
 
         setScore.addPoint(side);
@@ -31,19 +38,13 @@ public class TennisMatch implements Score {
             return;
         }
 
-        Side setWinner = setScore.winner().orElseThrow(() -> new IllegalStateException("Сет не закончен"));
-        setsWin.merge(setWinner, 1, Integer::sum);
+        Side setWinner = setScore.winner().orElseThrow();
+        setsWon.merge(setWinner, 1, Integer::sum);
         completedSets.add(setScore);
 
-        int currentPoints = setsWin.get(setWinner);
-        int oppositePoints = setsWin.get(setWinner.opposite());
-
-        if (currentPoints == 2 && oppositePoints <= 1) {
-            winnerSide = setWinner;
-        } else {
+        if (!isFinished()) {
             setScore = new SetScore();
         }
-
     }
 
     @Override
@@ -53,6 +54,12 @@ public class TennisMatch implements Score {
 
     @Override
     public Optional<Side> winner() {
-        return Optional.ofNullable(winnerSide);
+        for (Side side : Side.values()) {
+            if (setsWon.get(side) >= 2) {
+                return Optional.of(side);
+            }
+
+        }
+        return Optional.empty();
     }
 }

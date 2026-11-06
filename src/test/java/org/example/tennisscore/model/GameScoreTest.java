@@ -12,7 +12,7 @@ public class GameScoreTest {
     GameScore gameScore = new GameScore();
 
 
-    private void pointsGame(Side side, int count){
+    private void pointsGame(Side side, int count) {
         for (int i = 0; i < count; i++) {
             gameScore.addPoint(side);
 
@@ -20,62 +20,64 @@ public class GameScoreTest {
     }
 
     @Test
-    void  addPoint_shouldWinGameWhenOpponentHasLessThanForty(){
+    void addPoint_shouldWinGameWhenOpponentHasLessThanForty() {
 
-       pointsGame(Side.FIRST,4);
+        pointsGame(Side.FIRST, 4);
         assertThat(gameScore.isFinished()).isTrue();
         assertThat(gameScore.winner()).isEqualTo(Optional.of(Side.FIRST));
         assertThat(gameScore.getPoints())
-                .containsEntry(Side.FIRST,Point.FORTY)
-                .containsEntry(Side.SECOND,Point.ZERO);
+                .containsEntry(Side.FIRST, Point.FORTY)
+                .containsEntry(Side.SECOND, Point.ZERO);
 
     }
-    @Test
-    void  addPoint_shouldWinGameWhenOpponentHasLessPoints(){
 
-        pointsGame(Side.SECOND,4);
+    @Test
+    void addPoint_shouldWinGameWhenOpponentHasLessPoints() {
+
+        pointsGame(Side.SECOND, 4);
         assertThat(gameScore.isFinished()).isTrue();
         assertThat(gameScore.winner()).isEqualTo(Optional.of(Side.SECOND));
         assertThat(gameScore.getPoints())
-                .containsEntry(Side.SECOND,Point.FORTY)
-                .containsEntry(Side.FIRST,Point.ZERO);
+                .containsEntry(Side.SECOND, Point.FORTY)
+                .containsEntry(Side.FIRST, Point.ZERO);
 
     }
 
 
     @Test
-    void  addPoint_shouldWinGameWhenFirstHasThirtyAndSecondHasForty(){
+    void addPoint_shouldWinGameWhenFirstHasThirtyAndSecondHasForty() {
 
-        pointsGame(Side.SECOND,2);
-        pointsGame(Side.FIRST,2);
-        pointsGame(Side.SECOND,2);
+        pointsGame(Side.SECOND, 2);
+        pointsGame(Side.FIRST, 2);
+        pointsGame(Side.SECOND, 2);
 
         assertThat(gameScore.isFinished()).isTrue();
         assertThat(gameScore.winner()).isEqualTo(Optional.of(Side.SECOND));
         assertThat(gameScore.getPoints())
-                .containsEntry(Side.FIRST,Point.THIRTY)
-                .containsEntry(Side.SECOND,Point.FORTY);
+                .containsEntry(Side.FIRST, Point.THIRTY)
+                .containsEntry(Side.SECOND, Point.FORTY);
 
     }
-@Test
-void  addPoint_shouldHaveDeuceGameWhenFirstAndSecondHaveTheSamePoints(){
-
-    pointsGame(Side.SECOND,3);
-    pointsGame(Side.FIRST,3);
-
-    assertThat(gameScore.isFinished()).isFalse();
-    assertThat(gameScore.winner()).isEqualTo(Optional.empty());
-    assertThat(gameScore.getPoints())
-            .containsEntry(Side.FIRST,Point.FORTY)
-            .containsEntry(Side.SECOND,Point.FORTY);
-}
 
     @Test
-    void  addPoint_shouldNotWinAfterLosingAndRegainingAdvantage(){
+    void addPoint_shouldHaveDeuceGameWhenFirstAndSecondHaveTheSamePoints() {
 
-        pointsGame(Side.SECOND,3);
-        pointsGame(Side.FIRST,3);
-        pointsGame(Side.SECOND,1);
+        pointsGame(Side.SECOND, 3);
+        pointsGame(Side.FIRST, 3);
+
+        assertThat(gameScore.isFinished()).isFalse();
+        assertThat(gameScore.winner()).isEqualTo(Optional.empty());
+        assertThat(gameScore.getPoints())
+                .containsEntry(Side.FIRST, Point.FORTY)
+                .containsEntry(Side.SECOND, Point.FORTY);
+    }
+
+    @Test
+    void addPoint_shouldGiveSecondAdvantageAfterDeuce() {
+
+        pointsGame(Side.SECOND, 3);
+        pointsGame(Side.FIRST, 3);
+        pointsGame(Side.SECOND, 1);
 
 
         assertThat(gameScore.isFinished()).isFalse();
@@ -84,8 +86,9 @@ void  addPoint_shouldHaveDeuceGameWhenFirstAndSecondHaveTheSamePoints(){
                 .containsEntry(Side.SECOND, Point.ADVANTAGE);
 
     }
+
     @Test
-    void  addPoint_shouldWinAfterTwoAdvantage(){
+    void addPoint_shouldWinAfterTwoAdvantage() {
 
         pointsGame(Side.SECOND, 3);
         pointsGame(Side.FIRST, 3);
@@ -97,8 +100,10 @@ void  addPoint_shouldHaveDeuceGameWhenFirstAndSecondHaveTheSamePoints(){
         assertThat(gameScore.getPoints()).containsEntry(Side.FIRST, Point.FORTY)
                 .containsEntry(Side.SECOND, Point.ADVANTAGE);
 
-    } @Test
-    void  addPoint_shouldSecondLosesAdvantage(){
+    }
+
+    @Test
+    void addPoint_shouldSecondLosesAdvantage() {
 
         pointsGame(Side.SECOND, 3);
         pointsGame(Side.FIRST, 3);
@@ -111,6 +116,7 @@ void  addPoint_shouldHaveDeuceGameWhenFirstAndSecondHaveTheSamePoints(){
                 .containsEntry(Side.SECOND, Point.FORTY);
 
     }
+
     @Test
     void addPoint_shouldNotAddNewPointsAfterWinningAndWinnerDoesntChange() {
 
@@ -124,48 +130,25 @@ void  addPoint_shouldHaveDeuceGameWhenFirstAndSecondHaveTheSamePoints(){
         assertThat(gameScore.getPoints()).containsEntry(Side.FIRST, Point.FORTY)
                 .containsEntry(Side.SECOND, Point.ADVANTAGE);
 
-        assertThrows(IllegalStateException.class,() -> gameScore.addPoint(Side.FIRST));
+        assertThrows(IllegalStateException.class, () -> gameScore.addPoint(Side.FIRST));
         assertThat(gameScore.getPoints())
                 .containsEntry(Side.FIRST, Point.FORTY)
                 .containsEntry(Side.SECOND, Point.ADVANTAGE);
 
-    } @Test
-    void addPoint_shouldTrowExceptionWhenFirstAndSecondHaveADVANTAGE() {
-        GameScore game = new GameScore();
-       game.getPoints().put(Side.SECOND,Point.ADVANTAGE);
-        game.getPoints().put(Side.FIRST, Point.ADVANTAGE);
-
-        assertThrows(IllegalStateException.class, () -> game.addPoint(Side.FIRST));
-
-
-
-    } @Test
-    void addPoint_shouldTrowExceptionWhenFirstHasADVANTAGEAndSecondHasZero() {
-        GameScore game = new GameScore();
-       game.getPoints().put(Side.SECOND,Point.ZERO);
-        game.getPoints().put(Side.FIRST, Point.ADVANTAGE);
-
-        assertThrows(IllegalStateException.class, () -> game.addPoint(Side.FIRST));
-
-
-
     }
 
-
-
-
     @Test
-    void isFinished_shouldReturnFalseWhenGameIsNotisFinished(){
+    void isFinished_shouldReturnFalseWhenGameIsNotFinished() {
         assertThat(gameScore.isFinished()).isFalse();
     }
 
     @Test
-    void winner_shouldReturnEmptyWinnerWhenThereIsNoWinner(){
+    void winner_shouldReturnEmptyWinnerWhenThereIsNoWinner() {
         assertThat(gameScore.winner()).isEqualTo(Optional.empty());
     }
 
     @Test
-    void newGame_shouldHaveZeroPointsOnEachSide(){
+    void newGame_shouldHaveZeroPointsOnEachSide() {
         assertThat(gameScore.getPoints().get(Side.FIRST)).isEqualTo(Point.ZERO);
         assertThat(gameScore.getPoints().get(Side.SECOND)).isEqualTo(Point.ZERO);
     }

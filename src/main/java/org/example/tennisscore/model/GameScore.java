@@ -1,12 +1,13 @@
 package org.example.tennisscore.model;
 
-import lombok.Getter;
 
+
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-@Getter
+
 public class GameScore implements Score {
 
     private final Map<Side, Point> points = new HashMap<>();
@@ -16,7 +17,13 @@ public class GameScore implements Score {
         points.put(Side.FIRST, Point.ZERO);
         points.put(Side.SECOND, Point.ZERO);
     }
+public Point getPoint(Side side){
+        return points.get(side);
 
+}
+    public Map<Side, Point> getPoints() {
+        return Collections.unmodifiableMap(points);
+    }
 
     @Override
     public void addPoint(Side side) {
