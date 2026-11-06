@@ -1,6 +1,6 @@
 package org.example.tennisscore;
 
-import org.example.tennisscore.dto.PlayerRequestDto;
+import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.example.tennisscore.validator.PlayerValidator;
 import org.junit.jupiter.api.Test;
 

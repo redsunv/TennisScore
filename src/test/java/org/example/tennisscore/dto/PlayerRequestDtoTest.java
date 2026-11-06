@@ -1,5 +1,6 @@
 package org.example.tennisscore.dto;
 
+import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

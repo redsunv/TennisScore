@@ -1,8 +1,8 @@
 package org.example.tennisscore.controller;
 
 
-import org.example.tennisscore.dto.PlayerRequestDto;
-import org.example.tennisscore.dto.PlayerResponseDto;
+import org.example.tennisscore.dto.player.PlayerRequestDto;
+import org.example.tennisscore.dto.player.PlayerResponseDto;
 import org.example.tennisscore.entity.Player;
 import org.example.tennisscore.service.PlayerService;
 

@@ -1,6 +1,6 @@
 package org.example.tennisscore.validator;
 
-import org.example.tennisscore.dto.PlayerRequestDto;
+import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.springframework.stereotype.Component;
 
 

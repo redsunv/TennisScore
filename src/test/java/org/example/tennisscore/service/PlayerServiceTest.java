@@ -1,7 +1,7 @@
 package org.example.tennisscore.service;
 
 import org.example.tennisscore.dao.PlayerDao;
-import org.example.tennisscore.dto.PlayerRequestDto;
+import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.example.tennisscore.entity.Player;
 import org.example.tennisscore.exception.PlayerAlreadyExistsException;
 import org.example.tennisscore.exception.PlayerNotFoundException;
