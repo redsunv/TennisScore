@@ -15,6 +15,7 @@ public class PlayerService {
     private final PlayerDao playerDao;
     private final PlayerValidator playerValidator;
 
+
     public Player get(Long id) {
         Player player = playerDao.findById(id);
         if (player == null) {
@@ -24,9 +25,7 @@ public class PlayerService {
     }
 
     public Player create(PlayerRequestDto request) {
-        playerValidator.validateName(request);
-
-        String name = normalizeName(request.getName());
+       String name = normalizeAndValidateName(request.getName());
 
         Player existPlayer = playerDao.findByName(name);
         if (existPlayer != null) {
@@ -37,13 +36,30 @@ public class PlayerService {
         return playerDao.save(player);
     }
 
-public void delete (Long id){
-    Player player = get(id);
-    playerDao.delete(player.getId());
-}
+    public void delete(Long id) {
+        Player player = get(id);
+        playerDao.delete(player.getId());
+    }
 
+    public Player findOrCreate(String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Имя не может быть пустым");
+        }
+        String normalizedName = normalizeAndValidateName(name);
 
-    private String normalizeName(String name) {
+        Player player =
+                playerDao.findByName(normalizedName);
+        if (!(player == null)) {
+            return player;
+        }
+
+        Player newPlayer = new Player(normalizedName);
+        return playerDao.save(newPlayer);
+
+    }
+
+    private String normalizeAndValidateName(String name) {
+        playerValidator.validateName(name);
         String[] parts = name.trim().toLowerCase().split("\\s+");
         StringBuilder sb = new StringBuilder();
         for (String part : parts) {

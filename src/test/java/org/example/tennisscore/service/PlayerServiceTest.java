@@ -18,13 +18,20 @@ import static org.mockito.Mockito.when;
 
 public class PlayerServiceTest {
 
+    private PlayerDao daoMock;
+    private PlayerValidator validatorMock;
+
+    private void createMocks() {
+        daoMock = Mockito.mock(PlayerDao.class);
+        validatorMock = Mockito.mock(PlayerValidator.class);
+    }
+
     @Test
     public void get_shouldReturnPlayerIfExists() {
         Player player2 = new Player("Name");
         player2.setId(1L);
 
-        PlayerDao daoMock = Mockito.mock(PlayerDao.class);
-        PlayerValidator validatorMock = Mockito.mock(PlayerValidator.class);
+        createMocks();
 
         when(daoMock.findById(1L)).thenReturn(player2);
 
@@ -39,8 +46,7 @@ public class PlayerServiceTest {
 
     @Test
     public void get_shouldReturnExceptionIfNotExists() {
-        PlayerDao daoMock = Mockito.mock(PlayerDao.class);
-        PlayerValidator validatorMock = Mockito.mock(PlayerValidator.class);
+        createMocks();
 
         when(daoMock.findById(334L)).thenReturn(null);
 
@@ -58,8 +64,7 @@ public class PlayerServiceTest {
         Player player = new Player("Bob Black");
         player.setId(2L);
 
-        PlayerDao daoMock = Mockito.mock(PlayerDao.class);
-        PlayerValidator validatorMock = Mockito.mock(PlayerValidator.class);
+        createMocks();
 
         when(daoMock.findById(2L)).thenReturn(player);
 
@@ -70,8 +75,7 @@ public class PlayerServiceTest {
 
     @Test
     public void delete_shouldReturnExceptionIfNotExists() {
-        PlayerDao daoMock = Mockito.mock(PlayerDao.class);
-        PlayerValidator validatorMock = Mockito.mock(PlayerValidator.class);
+        createMocks();
 
         when(daoMock.findById(334L)).thenReturn(null);
 
@@ -89,8 +93,7 @@ public class PlayerServiceTest {
     public void create_shouldNormalizeName() {
         PlayerRequestDto requestDto = new PlayerRequestDto("OleG monGol");
 
-        PlayerDao daoMock = Mockito.mock(PlayerDao.class);
-        PlayerValidator validatorMock = Mockito.mock(PlayerValidator.class);
+        createMocks();
 
         when(daoMock.findByName("Oleg Mongol")).thenReturn(null);
 
@@ -101,7 +104,7 @@ public class PlayerServiceTest {
 
         Mockito.verify(daoMock).save(any(Player.class));
         Mockito.verify(daoMock).findByName("Oleg Mongol");
-        Mockito.verify(validatorMock).validateName(requestDto);
+        Mockito.verify(validatorMock).validateName(requestDto.getName());
 
     }
 
@@ -109,8 +112,7 @@ public class PlayerServiceTest {
     public void create_shouldThrowWhenDuplicate() {
         PlayerRequestDto requestDto = new PlayerRequestDto("Swinka PEppa");
 
-        PlayerDao daoMock = Mockito.mock(PlayerDao.class);
-        PlayerValidator validatorMock = Mockito.mock(PlayerValidator.class);
+        createMocks();
 
         when(daoMock.findByName("Swinka Peppa")).
                 thenReturn(new Player("Swinka Peppa"));
@@ -125,15 +127,14 @@ public class PlayerServiceTest {
         }
         Mockito.verify(daoMock, Mockito.never()).save(any(Player.class));
         Mockito.verify(daoMock).findByName("Swinka Peppa");
-        Mockito.verify(validatorMock).validateName(requestDto);
+        Mockito.verify(validatorMock).validateName(requestDto.getName());
     }
 
     @Test
     public void create_shouldTreatDifferentCaseAsDuplicate() {
         PlayerRequestDto requestDto = new PlayerRequestDto("иВАН");
 
-        PlayerDao daoMock = Mockito.mock(PlayerDao.class);
-        PlayerValidator validatorMock = Mockito.mock(PlayerValidator.class);
+        createMocks();
 
         when(daoMock.findByName("Иван")).thenReturn(new Player("Иван"));
 
@@ -148,15 +149,15 @@ public class PlayerServiceTest {
 
         Mockito.verify(daoMock, Mockito.never()).save(any(Player.class));
     }
+
     @Test
     public void create_shouldNotTouchDaoWhenValidationFails() {
         PlayerRequestDto requestDto = new PlayerRequestDto("   ");
 
-        PlayerDao daoMock = Mockito.mock(PlayerDao.class);
-        PlayerValidator validatorMock = Mockito.mock(PlayerValidator.class);
+        createMocks();
 
         Mockito.doThrow(new IllegalArgumentException("Имя обязательно"))
-                .when(validatorMock).validateName(requestDto);
+                .when(validatorMock).validateName(requestDto.getName());
 
         PlayerService playerService = new PlayerService(daoMock, validatorMock);
 
@@ -167,6 +168,40 @@ public class PlayerServiceTest {
             assertEquals("Имя обязательно", e.getMessage());
         }
         Mockito.verifyNoInteractions(daoMock);
+    }
+
+    @Test
+    public void findOrCreate_shouldSaveNameIfNotExists() {
+       String name = "Сиреневенькая Глазовыколупывательница";
+
+        createMocks();
+
+        when(daoMock.findByName(name)).thenReturn(null);
+
+        PlayerService playerService = new PlayerService(daoMock, validatorMock);
+
+        playerService.findOrCreate(name);
+
+        Mockito.verify(daoMock).save(any(Player.class));
+        Mockito.verify(daoMock).findByName(name);
+        Mockito.verify(validatorMock).validateName(name);
+    }
+
+    @Test
+    public void findOrCreate_shouldGetNameItExists() {
+        createMocks();
+
+        String name = "Swinka Peppa";
+        Player existingPlayer = new Player(name);
+        when(daoMock.findByName(name)).thenReturn(existingPlayer);
+
+        PlayerService playerService = new PlayerService(daoMock, validatorMock);
+        Player result = playerService.findOrCreate(name);
+
+        assertThat(result).isSameAs(existingPlayer);
+        Mockito.verify(daoMock).findByName(name);
+        Mockito.verify(daoMock, Mockito.never()).save(any(Player.class));
+        Mockito.verify(validatorMock).validateName(name);
     }
 
 }

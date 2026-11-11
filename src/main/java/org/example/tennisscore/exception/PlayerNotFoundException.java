@@ -9,7 +9,9 @@ public class PlayerNotFoundException extends RuntimeException{
     public PlayerNotFoundException(Long id) {
         super("Игрок не найден: " + id);
     }
-
+    public PlayerNotFoundException(String name) {
+        super("Игрок не найден: " + name);
+    }
 
 
 }

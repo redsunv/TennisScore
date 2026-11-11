@@ -1,14 +1,12 @@
 package org.example.tennisscore.validator;
 
-import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.springframework.stereotype.Component;
 
 
 @Component
 public class PlayerValidator {
 
-    public void validateName(PlayerRequestDto request) {
-        String name = request.getName();
+    public void validateName(String name) {
 
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Имя обязательно");

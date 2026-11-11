@@ -9,6 +9,7 @@ public class TennisMatch implements Score {
     private final Map<Side, Integer> setsWon = new HashMap<>();
     private final List<SetScore> completedSets = new ArrayList<>();
 
+
     private SetScore setScore = new SetScore();
 
     public Map<Side, Integer> getSetsWon() {
