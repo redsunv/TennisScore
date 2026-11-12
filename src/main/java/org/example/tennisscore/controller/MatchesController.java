@@ -6,11 +6,13 @@ import org.example.tennisscore.service.MatchesService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/matches")
 public class MatchesController {
 
-   private final MatchesService matchesService;
+    private final MatchesService matchesService;
 
     public MatchesController(MatchesService matchesService) {
         this.matchesService = matchesService;
@@ -19,10 +21,13 @@ public class MatchesController {
     @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     public UUIDMatchResponseDto create(@RequestBody CreateMatchRequestDto requests) {
+        UUID uuid = matchesService.create(requests.getFirstName(), requests.getSecondName());
 
-        return new UUIDMatchResponseDto();
+        UUIDMatchResponseDto response = new UUIDMatchResponseDto();
+        response.setUuid(uuid);
+
+        return response;
     }
-
 
 
 }

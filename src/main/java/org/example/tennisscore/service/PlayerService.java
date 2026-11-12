@@ -42,14 +42,14 @@ public class PlayerService {
     }
 
     public Player findOrCreate(String name) {
-        if (name == null) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Имя не может быть пустым");
         }
         String normalizedName = normalizeAndValidateName(name);
 
         Player player =
                 playerDao.findByName(normalizedName);
-        if (!(player == null)) {
+        if (player != null) {
             return player;
         }
 
