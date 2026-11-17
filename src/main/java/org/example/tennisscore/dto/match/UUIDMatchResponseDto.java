@@ -7,5 +7,5 @@ import java.util.UUID;
 @Getter
 @Setter
 public class UUIDMatchResponseDto {
-    private UUID uuid;
+    private UUID id;
 }

@@ -1,6 +1,8 @@
 package org.example.tennisscore.model;
 
 
+import lombok.Getter;
+
 import java.util.*;
 
 
@@ -10,8 +12,13 @@ public class TennisMatch implements Score {
     private final List<SetScore> completedSets = new ArrayList<>();
 
 
+    @Getter
     private SetScore setScore = new SetScore();
 
+    public Integer getSetsWon(Side side) {
+        return setsWon.get(side);
+
+    }
     public Map<Side, Integer> getSetsWon() {
         return Collections.unmodifiableMap(setsWon);
     }

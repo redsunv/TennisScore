@@ -1,7 +1,6 @@
 package org.example.tennisscore.model;
 
 
-
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,10 +16,10 @@ public class GameScore implements Score {
         points.put(Side.FIRST, Point.ZERO);
         points.put(Side.SECOND, Point.ZERO);
     }
-public Point getPoint(Side side){
+    public Point getPoint(Side side) {
         return points.get(side);
 
-}
+    }
     public Map<Side, Point> getPoints() {
         return Collections.unmodifiableMap(points);
     }
@@ -58,7 +57,7 @@ public Point getPoint(Side side){
                 if (points.get(side.opposite()).equals(Point.FORTY)) {
                     winnerSide = side;
 
-                }else {
+                } else {
                     throw new IllegalStateException(
                             "Некорректное состояние: ADVANTAGE против " + side.opposite());
                 }

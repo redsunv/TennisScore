@@ -10,6 +10,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateMatchRequestDto {
-    private String firstName;
-    private String secondName;
+    private String firstPlayerName;
+    private String secondPlayerName;
 }

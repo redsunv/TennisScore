@@ -30,11 +30,15 @@ public class SetScore implements Score {
 
     }
     public Integer getTieBreakPoint(Side side){
-       if (!tieBreak){
-           return null;
-       }
-        return tieBreakScore.getTieBreakPoint(side);
-    }
+            if (!tieBreak){
+                return null;
+            }
+            if (tieBreakScore.getTieBreakPoints().isEmpty()) {
+                return null;
+            }
+            return tieBreakScore.getTieBreakPoint(side);
+        }
+
 
 
     public Map<Side, Integer> getGames() {

@@ -1,19 +1,16 @@
 package org.example.tennisscore.dto.match;
 
-
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.example.tennisscore.dto.player.PlayerScoreDto;
-
-
 @Setter
 @Getter
 @NoArgsConstructor
+@AllArgsConstructor
 public class MatchResponseDto {
-
-    private PlayerScoreDto firstPlayer;
-    private PlayerScoreDto secondPlayer;
-    private String winner;
-
+    private Long id;
+    private String firstPlayerName;
+    private String secondPlayerName;
+    private String winnerName;
 }

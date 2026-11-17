@@ -1,7 +1,9 @@
 package org.example.tennisscore.controller;
 
+import org.example.tennisscore.dto.match.CurrentMatchResponseDto;
 import org.example.tennisscore.dto.match.UUIDMatchResponseDto;
 import org.example.tennisscore.dto.match.CreateMatchRequestDto;
+import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.example.tennisscore.service.MatchesService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -21,13 +23,31 @@ public class MatchesController {
     @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     public UUIDMatchResponseDto create(@RequestBody CreateMatchRequestDto requests) {
-        UUID uuid = matchesService.create(requests.getFirstName(), requests.getSecondName());
+        UUID uuid = matchesService.create(requests.getFirstPlayerName(), requests.getSecondPlayerName());
 
         UUIDMatchResponseDto response = new UUIDMatchResponseDto();
-        response.setUuid(uuid);
+        response.setId(uuid);
 
         return response;
     }
 
+    @PostMapping("/{uuid}/point")
+    @ResponseStatus(HttpStatus.OK)
+    public CurrentMatchResponseDto addPoint(@PathVariable UUID uuid, @RequestBody PlayerRequestDto requests) {
+        return matchesService.addOnePoint(uuid, requests.getName());
+    }
 
+    @GetMapping("/{uuid}")
+    @ResponseStatus(HttpStatus.OK)
+    public CurrentMatchResponseDto getScore(@PathVariable UUID uuid) {
+        return matchesService.getCurrentScore(uuid);
+
+    }
+
+    @GetMapping()
+    @ResponseStatus(HttpStatus.OK)
+    public CurrentMatchResponseDto getAllFinishedMatches() {
+        return null;
+
+    }
 }
