@@ -1,12 +1,13 @@
 package org.example.tennisscore.dao;
 
-import org.example.tennisscore.dto.match.CurrentMatchResponseDto;
 import org.example.tennisscore.dto.match.MatchResponseDto;
 import org.example.tennisscore.entity.Match;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 public class MatchDao {
@@ -40,5 +41,29 @@ public class MatchDao {
             }
         }
 
+    }
+
+    public List<Match> findAll() {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery("FROM Match m " +
+                    "JOIN FETCH m.player1 " +
+                    "JOIN FETCH m.player2 " +
+                    "LEFT JOIN FETCH m.winner " +
+                    "ORDER BY m.id", Match.class).list();
+        }
+
+    }
+
+    public List<Match> findByName(String name) {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                            "FROM Match m " +
+                                    "JOIN FETCH m.player1 "
+                                    +"JOIN FETCH m.player2 "
+                                    +"LEFT JOIN FETCH m.winner " +
+                                    "WHERE m.player1.name = :name OR m.player2.name = :name " + "ORDER BY m.id", Match.class)
+                    .setParameter("name", name).getResultList();
+
+        }
     }
 }

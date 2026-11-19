@@ -1,8 +1,6 @@
 package org.example.tennisscore.controller;
 
-import org.example.tennisscore.dto.match.CurrentMatchResponseDto;
-import org.example.tennisscore.dto.match.UUIDMatchResponseDto;
-import org.example.tennisscore.dto.match.CreateMatchRequestDto;
+import org.example.tennisscore.dto.match.*;
 import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.example.tennisscore.service.MatchesService;
 import org.springframework.http.HttpStatus;
@@ -46,8 +44,11 @@ public class MatchesController {
 
     @GetMapping()
     @ResponseStatus(HttpStatus.OK)
-    public CurrentMatchResponseDto getAllFinishedMatches() {
-        return null;
+    public MatchDtoWithPages getAllFinishedMatches(@RequestParam(name = "player_name", required = false) String name,
+                                                   @RequestParam(defaultValue = "0") int page) {
+        return matchesService.matchesByName(name, page);
 
     }
+
+
 }

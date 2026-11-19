@@ -11,7 +11,6 @@ import org.example.tennisscore.model.TennisMatch;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,7 +24,6 @@ public class MatchesServiceTest {
 
     private PlayerService playerService;
     private MatchesService matchesService;
-    private MatchDao matchDao;
 
     @BeforeEach
     void setUp() {
@@ -356,6 +354,39 @@ public class MatchesServiceTest {
 
     }
 
+    @Test
+    public void getFinishedMatchesByName_ShouldReturnMatchList() {
+        Player player = new Player("Мышка Артем");
+        Player player1 = new Player("Мышка Марина");
+
+        when(playerService.findOrCreate("Мышка Артем")).thenReturn(player);
+        when(playerService.findOrCreate("Мышка Марина")).thenReturn(player1);
+
+        UUID uuid = matchesService.create(player.getName(), player1.getName());
+        CurrentMatch match = matchesService.getMatch(uuid);
+
+        Side first = match.getSideOfName(player.getName());
+        Side second = match.getSideOfName(player1.getName());
+
+
+        winSet(match.getTennisMatch(), first);
+        winSet(match.getTennisMatch(), second);
+        winSet(match.getTennisMatch(), first);
+
+
+        assertThat(match.getTennisMatch().isFinished()).isTrue();
+        assertThat(match.getTennisMatch().winner()).isEqualTo(Optional.of(first));
+        assertThat(match.getTennisMatch().getSetsWon())
+                .containsEntry(first, 2)
+                .containsEntry(second, 1);
+
+
+
+
+
+
+
+    }
 }
 
 

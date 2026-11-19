@@ -17,7 +17,6 @@ public class Player {
 
 @Column(name = "name", nullable = false, unique = true, length = 250)
     private String name;
-
     public Player(String name) {
         this.name = name;
     }

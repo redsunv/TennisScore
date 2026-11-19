@@ -3,7 +3,8 @@ package org.example.tennisscore.service;
 import lombok.AllArgsConstructor;
 import org.example.tennisscore.dao.MatchDao;
 import org.example.tennisscore.dto.match.CurrentMatchResponseDto;
-import org.example.tennisscore.dto.match.MatchResponseDto;
+import org.example.tennisscore.dto.match.MatchDto;
+import org.example.tennisscore.dto.match.MatchDtoWithPages;
 import org.example.tennisscore.dto.player.PlayerScoreDto;
 import org.example.tennisscore.entity.Match;
 import org.example.tennisscore.entity.Player;
@@ -13,6 +14,7 @@ import org.example.tennisscore.model.Side;
 import org.example.tennisscore.model.TennisMatch;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,6 +26,7 @@ public class MatchesService {
     private final ConcurrentHashMap<UUID, CurrentMatch> currentMatches = new ConcurrentHashMap<>();
     private final PlayerService playerService;
     private final MatchDao matchDao;
+    private static final int PAGE_SIZE = 10;
 
     CurrentMatch getMatch(UUID id) {
         return currentMatches.get(id);
@@ -126,9 +129,12 @@ public class MatchesService {
 
     public CurrentMatchResponseDto getCurrentScore(UUID uuid) {
         if (uuid == null) {
-            throw new IllegalStateException("Такой игры нет");
+            throw new IllegalStateException("Поле не может быть пустым");
         }
         CurrentMatch currentMatch = currentMatches.get(uuid);
+        if (!currentMatches.containsKey(uuid)) {
+            throw new IllegalStateException("Матч не найден" + uuid);
+        }
         if (currentMatch.getTennisMatch().isFinished()) {
             throw new IllegalStateException("Игра уже завершена");
         }
@@ -136,10 +142,103 @@ public class MatchesService {
 
     }
 
-    public List<MatchResponseDto> finishedMatches(){
-
-        return null;
+    public List<MatchDto> finishedMatches() {
+        List<Match> matches = matchDao.findAll();
+        if (matches.isEmpty()) {
+            return List.of();
+        }
+        List<MatchDto> matchDtoList = new ArrayList<>();
+        for (Match matchDto : matches) {
+            matchDtoList.add(toResponseDto(matchDto));
+        }
+        return matchDtoList;
     }
 
+    private MatchDto toResponseDto(Match match) {
+        return new MatchDto(
+                match.getPlayer1().getName(),
+                match.getPlayer2().getName(),
+                match.getWinner().getName());
+
+    }
+
+    public List<MatchDto> getFinishedMatchesByName(String name) {
+        if (name == null || name.isBlank()) {
+            return finishedMatches();
+        }
+        String normalizeName = normalizeAndValidateName(name);
+
+        List<Match> matches = matchDao.findByName(normalizeName);
+        if (matches.isEmpty()) {
+            return List.of();
+        }
+        List<MatchDto> matchDtoList = new ArrayList<>();
+        for (Match matchDto : matches) {
+            matchDtoList.add(toResponseDto(matchDto));
+        }
+        return matchDtoList;
+    }
+
+    public MatchDtoWithPages matchesByName(String name, int page) {
+        MatchDtoWithPages matchDtoWithPages = new MatchDtoWithPages();
+
+        List<MatchDto> allMatches = getFinishedMatchesByName(name);
+
+        int totalPages = (allMatches.size() + PAGE_SIZE - 1) / PAGE_SIZE;
+        int validPage = validatePage(totalPages, page);
+
+        int fromIndex = (validPage - 1) * PAGE_SIZE;
+
+        int toIndex = Math.min(fromIndex + PAGE_SIZE, allMatches.size());
+
+        List<MatchDto> matchesOnPage = new ArrayList<>(allMatches.subList(fromIndex, toIndex));
+        matchDtoWithPages.setTotalPages(totalPages);
+        matchDtoWithPages.setCurrentPage(validPage);
+        matchDtoWithPages.setMatches(matchesOnPage);
+
+        return matchDtoWithPages;
+    }
+
+    private int validatePage(int totalPages, int page) {
+        if (totalPages == 0) {
+            return 1;
+        }
+        if (page < 1){
+            return 1;
+        }
+        return Math.min(page, totalPages);
+
+    }
+
+
+    private void validateName(String name) {
+
+        if (name.length() < 2 || name.length() > 50) {
+            throw new IllegalArgumentException("Имя от 2 до 50 символов");
+        }
+
+        boolean onlyLetters = name.matches("^[A-Za-zА-Яа-яЁё\\s-]+$");
+
+        if (!onlyLetters) {
+            throw new IllegalArgumentException(
+                    "Имя может содержать только буквы, пробел и дефис");
+        }
+
+
+    }
+
+    private String normalizeAndValidateName(String name) {
+        validateName(name);
+        String[] parts = name.trim().toLowerCase().split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        for (String part : parts) {
+            if (part.isEmpty())
+                continue;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(Character.toUpperCase(part.charAt(0)))
+                    .append(part.substring(1));
+        }
+        return sb.toString();
+    }
 }
 
