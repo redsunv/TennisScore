@@ -1,12 +1,13 @@
 package org.example.tennisscore.exception;
 
+import lombok.Getter;
+import org.example.tennisscore.exception.controllerException.BaseApiException;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
 
-@ResponseStatus(HttpStatus.CONFLICT)
-public class PlayerAlreadyExistsException extends RuntimeException {
+@Getter
+public class PlayerAlreadyExistsException extends BaseApiException {
 
-    public PlayerAlreadyExistsException(String s){
-        super("Игрок с таким именем уже существует: " + s);
+    public PlayerAlreadyExistsException(String name){
+        super("Игрок с именем: "+ name + " уже существует" ,HttpStatus.CONFLICT);
     }
 }
