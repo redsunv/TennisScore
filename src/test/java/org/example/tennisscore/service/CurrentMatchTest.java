@@ -1,7 +1,8 @@
 package org.example.tennisscore.service;
 
 import org.example.tennisscore.entity.Player;
-import org.example.tennisscore.exception.PlayerNotFoundException;
+import org.example.tennisscore.exception.MatchNotFinishedException;
+import org.example.tennisscore.exception.NotFoundException;
 import org.example.tennisscore.model.Side;
 import org.example.tennisscore.model.TennisMatch;
 import org.junit.jupiter.api.Test;
@@ -87,7 +88,7 @@ public class CurrentMatchTest {
         currentMatch = new CurrentMatch(player, player1);
 
         assertThrows(
-                PlayerNotFoundException.class,
+                NotFoundException.class,
                 () -> currentMatch.getSideOfName("Неизвестный игрок"));
     }
 
@@ -98,11 +99,11 @@ public class CurrentMatchTest {
 
         currentMatch = new CurrentMatch(player, player1);
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
+        MatchNotFinishedException exception = assertThrows(
+                MatchNotFinishedException.class,
                 () -> currentMatch.winnerPlayer());
 
-        assertEquals("Игра еще не завершена", exception.getMessage());
+        assertEquals("Матч ещё не завершён", exception.getMessage());
     }
 
     @Test

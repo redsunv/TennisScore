@@ -3,8 +3,9 @@ package org.example.tennisscore.controller;
 
 import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.example.tennisscore.entity.Player;
+import org.example.tennisscore.exception.controllerException.GlobalExceptionHandler;
+import org.example.tennisscore.exception.NotFoundException;
 import org.example.tennisscore.exception.PlayerAlreadyExistsException;
-import org.example.tennisscore.exception.PlayerNotFoundException;
 import org.example.tennisscore.service.PlayerService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -18,8 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 
 public class PlayerControllerTest {
@@ -31,7 +31,9 @@ public class PlayerControllerTest {
         PlayerService playerService = Mockito.mock(PlayerService.class);
 
         PlayerController playerController = new PlayerController(playerService);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
         when(playerService.get(1L)).thenReturn(player);
         mockMvc.perform(get("/player/1"))
                 .andExpect(status().isOk());
@@ -42,15 +44,20 @@ public class PlayerControllerTest {
 
 
     @Test
-    public void notGetById_shouldReturn404IfNotExists() throws Exception {
+    public void getById_shouldReturn404IfNotExists() throws Exception {
         PlayerService playerService = Mockito.mock(PlayerService.class);
 
         PlayerController playerController = new PlayerController(playerService);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
-        when(playerService.get(244L)).thenThrow(new PlayerNotFoundException(244L));
+
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+        when(playerService.get(244L)).thenThrow(new NotFoundException(244L));
 
         mockMvc.perform(get("/player/244"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value("Игрок не найден: 244"));
 
         Mockito.verify(playerService).get(244L);
 
@@ -61,7 +68,9 @@ public class PlayerControllerTest {
         PlayerService playerService = Mockito.mock(PlayerService.class);
 
         PlayerController playerController = new PlayerController(playerService);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
 
         Player saved = new Player("Инфаркт Миокардович");
         saved.setId(1L);
@@ -85,9 +94,13 @@ public class PlayerControllerTest {
         PlayerService playerService = Mockito.mock(PlayerService.class);
 
         PlayerController playerController = new PlayerController(playerService);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
 
-        when(playerService.create(any(PlayerRequestDto.class))).thenThrow(new PlayerAlreadyExistsException("Инфаркт Миокардович"));
+        when(playerService.create(any(PlayerRequestDto.class)))
+                .thenThrow(new PlayerAlreadyExistsException("Инфаркт Миокардович"));
+
         mockMvc.perform(post("/player/create")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Инфаркт Миокардович\"}"))
@@ -104,7 +117,9 @@ public class PlayerControllerTest {
         PlayerService playerService = Mockito.mock(PlayerService.class);
 
         PlayerController playerController = new PlayerController(playerService);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
         mockMvc.perform(delete("/player/1"))
                         .andExpect(status().isNoContent());
 
@@ -117,10 +132,12 @@ public class PlayerControllerTest {
         PlayerService playerService = Mockito.mock(PlayerService.class);
 
         PlayerController playerController = new PlayerController(playerService);
-        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController).build();
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
 
 
-        doThrow(new PlayerNotFoundException(353L)).when(playerService).delete(353L);
+        doThrow(new NotFoundException(353L)).when(playerService).delete(353L);
         mockMvc.perform(delete("/player/353"))
                 .andExpect(status().isNotFound());
 

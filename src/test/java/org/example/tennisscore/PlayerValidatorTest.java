@@ -1,10 +1,12 @@
 package org.example.tennisscore;
 
 import org.example.tennisscore.dto.player.PlayerRequestDto;
+import org.example.tennisscore.exception.ValidationException;
 import org.example.tennisscore.validator.PlayerValidator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PlayerValidatorTest {
@@ -16,8 +18,8 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto(null);
         String name = request.getName();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя обязательно", exception.getMessage());
     }
 
     @Test
@@ -25,8 +27,8 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("");
         String name = request.getName();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя обязательно", exception.getMessage());
     }
 
     @Test
@@ -34,8 +36,8 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("   ");
         String name = request.getName();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя обязательно", exception.getMessage());
     }
 
     @Test
@@ -43,8 +45,8 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("Иван123");
         String name = request.getName();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя может содержать только буквы и пробел", exception.getMessage());
     }
 
     @Test
@@ -52,17 +54,17 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("Иван!");
         String name = request.getName();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя может содержать только буквы и пробел", exception.getMessage());
     }
 
     @Test
-    void validateName_shouldRejectDotsAndDashes() {
-        PlayerRequestDto request = new PlayerRequestDto(" .-  ");
+    void validateName_shouldRejectDots() {
+        PlayerRequestDto request = new PlayerRequestDto("Иван.");
         String name = request.getName();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя может содержать только буквы и пробел", exception.getMessage());
     }
 
     @Test
@@ -70,8 +72,8 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("A");
         String name = request.getName();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя от 2 до 50 символов", exception.getMessage());
     }
 
     @Test
@@ -79,8 +81,8 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("A".repeat(51));
         String name = request.getName();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя от 2 до 50 символов", exception.getMessage());
     }
 
     @Test
@@ -88,7 +90,7 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("Иван");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.validateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
     }
 
     @Test
@@ -96,7 +98,7 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("John");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.validateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
     }
 
     @Test
@@ -104,15 +106,16 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("Иван Петров");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.validateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
     }
 
     @Test
-    void validateName_shouldAcceptHyphenatedName() {
+    void validateName_shouldRejectHyphenatedName() {
         PlayerRequestDto request = new PlayerRequestDto("Анна-Мария");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.validateName(name));
+        ValidationException exception = assertValidationException(name);
+        assertEquals("Имя может содержать только буквы и пробел", exception.getMessage());
     }
 
     @Test
@@ -120,7 +123,7 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("Ab");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.validateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
     }
 
     @Test
@@ -128,6 +131,11 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("A".repeat(50));
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.validateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
+    }
+
+    private ValidationException assertValidationException(String name) {
+        return assertThrows(ValidationException.class,
+                () -> validator.normalizeAndValidateName(name));
     }
 }

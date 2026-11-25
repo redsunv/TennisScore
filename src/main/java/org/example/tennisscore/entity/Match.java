@@ -16,17 +16,17 @@ public class Match {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "player1")
+    @JoinColumn(name = "player1",nullable = false)
     @ToString.Exclude
     private Player player1;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "player2")
+    @JoinColumn(name = "player2",nullable = false)
     @ToString.Exclude
     private Player player2;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "winner")
+    @JoinColumn(name = "winner",nullable = false)
     @ToString.Exclude
     private Player winner;
 

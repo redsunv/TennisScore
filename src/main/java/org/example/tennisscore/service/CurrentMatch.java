@@ -3,7 +3,8 @@ package org.example.tennisscore.service;
 
 import lombok.Getter;
 import org.example.tennisscore.entity.Player;
-import org.example.tennisscore.exception.PlayerNotFoundException;
+import org.example.tennisscore.exception.MatchNotFinishedException;
+import org.example.tennisscore.exception.NotFoundException;
 import org.example.tennisscore.model.Side;
 import org.example.tennisscore.model.TennisMatch;
 
@@ -38,12 +39,12 @@ public class CurrentMatch {
                 return entry.getKey();
             }
         }
-        throw new PlayerNotFoundException("Нет игрока с именем: " + name);
+        throw new NotFoundException(name);
     }
 
     public Player winnerPlayer() {
         if (tennisMatch.winner().isEmpty())
-            throw new IllegalArgumentException("Игра еще не завершена");
+            throw new MatchNotFinishedException();
 
         return getPlayer(tennisMatch.winner().get());
     }
