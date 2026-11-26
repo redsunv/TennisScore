@@ -3,7 +3,7 @@ package org.example.tennisscore.controller;
 
 import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.example.tennisscore.entity.Player;
-import org.example.tennisscore.exception.controllerException.GlobalExceptionHandler;
+import org.example.tennisscore.exception.error.GlobalExceptionHandler;
 import org.example.tennisscore.exception.NotFoundException;
 import org.example.tennisscore.exception.PlayerAlreadyExistsException;
 import org.example.tennisscore.service.PlayerService;
@@ -34,12 +34,12 @@ public class PlayerControllerTest {
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
-        when(playerService.get(1L)).thenReturn(player);
+        when(playerService.getById(1L)).thenReturn(player);
         mockMvc.perform(get("/player/1"))
                 .andExpect(status().isOk());
 
 
-        Mockito.verify(playerService).get(1L);
+        Mockito.verify(playerService).getById(1L);
     }
 
 
@@ -52,14 +52,14 @@ public class PlayerControllerTest {
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(playerController)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
-        when(playerService.get(244L)).thenThrow(new NotFoundException(244L));
+        when(playerService.getById(244L)).thenThrow(new NotFoundException(244L));
 
         mockMvc.perform(get("/player/244"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.message").value("Игрок не найден: 244"));
 
-        Mockito.verify(playerService).get(244L);
+        Mockito.verify(playerService).getById(244L);
 
     }
 

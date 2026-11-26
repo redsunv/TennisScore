@@ -11,18 +11,18 @@ import org.example.tennisscore.model.TennisMatch;
 import java.util.*;
 
 
-public class CurrentMatch {
+public class ActiveMatch {
     @Getter
     private final UUID id;
     private final Map<Side, Player> players;
     @Getter
     private final TennisMatch tennisMatch = new TennisMatch();
 
-    public Map<Side, Player> players() {
+    public Map<Side, Player> getPlayers() {
         return Collections.unmodifiableMap(players);
     }
 
-    public CurrentMatch(Player firstPlayer, Player secondPlayer) {
+    public ActiveMatch(Player firstPlayer, Player secondPlayer) {
         this.id = UUID.randomUUID();
         this.players = new EnumMap<>(Side.class);
         this.players.put(Side.FIRST, firstPlayer);
@@ -42,7 +42,7 @@ public class CurrentMatch {
         throw new NotFoundException(name);
     }
 
-    public Player winnerPlayer() {
+    public Player getWinnerPlayer() {
         if (tennisMatch.winner().isEmpty())
             throw new MatchNotFinishedException();
 

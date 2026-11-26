@@ -6,6 +6,6 @@ import lombok.Setter;
 import java.util.UUID;
 @Getter
 @Setter
-public class UUIDMatchResponseDto {
+public class CreatedMatchResponseDto {
     private UUID id;
 }

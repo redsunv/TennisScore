@@ -10,7 +10,7 @@ import org.example.tennisscore.dto.player.PlayerScoreDto;
 @Setter
 @Getter
 @NoArgsConstructor
-public class CurrentMatchResponseDto {
+public class MatchScoreResponseDto {
 
     private PlayerScoreDto firstPlayer;
     private PlayerScoreDto secondPlayer;

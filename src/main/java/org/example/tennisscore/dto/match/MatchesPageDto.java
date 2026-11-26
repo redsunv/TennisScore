@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-public class MatchDtoWithPages {
+public class MatchesPageDto {
     private List<MatchDto> matches;
     private Integer currentPage;
     private Integer totalPages;

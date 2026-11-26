@@ -2,13 +2,13 @@ package org.example.tennisscore.service;
 
 import lombok.AllArgsConstructor;
 import org.example.tennisscore.dao.MatchDao;
-import org.example.tennisscore.dto.match.CurrentMatchResponseDto;
+import org.example.tennisscore.dto.match.MatchScoreResponseDto;
 import org.example.tennisscore.dto.match.MatchDto;
-import org.example.tennisscore.dto.match.MatchDtoWithPages;
+import org.example.tennisscore.dto.match.MatchesPageDto;
 import org.example.tennisscore.dto.player.PlayerScoreDto;
 import org.example.tennisscore.entity.Match;
 import org.example.tennisscore.entity.Player;
-import org.example.tennisscore.exception.DuplicatePlayerNameException;
+import org.example.tennisscore.exception.SamePlayerNamesException;
 import org.example.tennisscore.exception.MatchAlreadyFinishedException;
 import org.example.tennisscore.exception.NotFoundException;
 import org.example.tennisscore.exception.ValidationException;
@@ -16,7 +16,7 @@ import org.example.tennisscore.model.Point;
 import org.example.tennisscore.model.SetScore;
 import org.example.tennisscore.model.Side;
 import org.example.tennisscore.model.TennisMatch;
-import org.example.tennisscore.validator.PlayerValidator;
+import org.example.tennisscore.validator.PlayerNameValidator;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -28,45 +28,45 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class MatchesService {
 
-    private final ConcurrentHashMap<UUID, CurrentMatch> currentMatches = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, ActiveMatch> currentMatches = new ConcurrentHashMap<>();
     private final PlayerService playerService;
     private final MatchDao matchDao;
-    private final PlayerValidator playerValidator;
+    private final PlayerNameValidator playerNameValidator;
     private static final int PAGE_SIZE = 10;
 
-    CurrentMatch getMatch(UUID id) {
+    ActiveMatch findActiveMatch(UUID id) {
         return currentMatches.get(id);
     }
 
 
-    public CurrentMatch createActiveMatch(Player firstPlayer, Player secondPlayer) {
-        CurrentMatch activeMatchMatch = new CurrentMatch(firstPlayer, secondPlayer);
+    public ActiveMatch startMatch(Player firstPlayer, Player secondPlayer) {
+        ActiveMatch activeMatchMatch = new ActiveMatch(firstPlayer, secondPlayer);
         currentMatches.put(activeMatchMatch.getId(), activeMatchMatch);
         return activeMatchMatch;
     }
 
-    public UUID create(String firstName, String secondName) {
-       String normalizedFirstName = playerValidator.normalizeAndValidateName(firstName);
-       String normalizedSecondName = playerValidator.normalizeAndValidateName(secondName);
+    public UUID createMatch(String firstName, String secondName) {
+        String normalizedFirstName = playerNameValidator.normalizeAndValidate(firstName);
+        String normalizedSecondName = playerNameValidator.normalizeAndValidate(secondName);
 
         if (normalizedFirstName.equals(normalizedSecondName)) {
-            throw new DuplicatePlayerNameException();
+            throw new SamePlayerNamesException();
         }
 
         Player firstPlayer = playerService.findOrCreate(normalizedFirstName);
         Player secondPlayer = playerService.findOrCreate(normalizedSecondName);
 
-        return createActiveMatch(firstPlayer, secondPlayer).getId();
+        return startMatch(firstPlayer, secondPlayer).getId();
     }
 
-    public CurrentMatchResponseDto addOnePoint(UUID id, String name) {
+    public MatchScoreResponseDto addPoint(UUID id, String name) {
         if (id == null)
             throw new ValidationException();
         if (name == null || name.isBlank())
             throw new ValidationException("Имя обязательно");
 
-        String normalizedName = playerValidator.normalizeAndValidateName(name);
-        CurrentMatch currentMatch = currentMatches.get(id);
+        String normalizedName = playerNameValidator.normalizeAndValidate(name);
+        ActiveMatch currentMatch = currentMatches.get(id);
 
         if (currentMatch == null)
             throw new NotFoundException(id);
@@ -75,7 +75,7 @@ public class MatchesService {
 
         synchronized (currentMatch) {
             if (tennisMatch.isFinished()) {
-                throw new MatchAlreadyFinishedException(currentMatch.winnerPlayer().getName());
+                throw new MatchAlreadyFinishedException(currentMatch.getWinnerPlayer().getName());
             }
             Side side = currentMatch.getSideOfName(normalizedName);
 
@@ -83,27 +83,27 @@ public class MatchesService {
 
             if (tennisMatch.isFinished()) {
                 try {
-                    savedMatch(currentMatch);
+                    saveFinishedMatch(currentMatch);
                 } finally {
                     currentMatches.remove(id);
                 }
             }
         }
 
-        return buildMatchResponseValues(currentMatch);
+        return toMatchScoreResponseDto(currentMatch);
     }
 
-    private void savedMatch(CurrentMatch currentMatch) {
+    private void saveFinishedMatch(ActiveMatch currentMatch) {
         Match match = new Match(
                 currentMatch.getPlayer(Side.FIRST),
                 currentMatch.getPlayer(Side.SECOND),
-                currentMatch.winnerPlayer());
+                currentMatch.getWinnerPlayer());
         matchDao.save(match);
 
 
     }
 
-    public PlayerScoreDto buildPlayerScore(CurrentMatch currentMatch, Side side) {
+    public PlayerScoreDto toPlayerScoreDto(ActiveMatch currentMatch, Side side) {
         PlayerScoreDto dto = new PlayerScoreDto();
 
         dto.setName(currentMatch.getPlayer(side).getName());
@@ -125,48 +125,37 @@ public class MatchesService {
         return dto;
     }
 
-    public CurrentMatchResponseDto buildMatchResponseValues(CurrentMatch currentMatch) {
-        CurrentMatchResponseDto currentMatchResponseDto = new CurrentMatchResponseDto();
+    public MatchScoreResponseDto toMatchScoreResponseDto(ActiveMatch currentMatch) {
+        MatchScoreResponseDto currentMatchResponseDto = new MatchScoreResponseDto();
 
-        currentMatchResponseDto.setFirstPlayer(buildPlayerScore(currentMatch, Side.FIRST));
-        currentMatchResponseDto.setSecondPlayer(buildPlayerScore(currentMatch, Side.SECOND));
+        currentMatchResponseDto.setFirstPlayer(toPlayerScoreDto(currentMatch, Side.FIRST));
+        currentMatchResponseDto.setSecondPlayer(toPlayerScoreDto(currentMatch, Side.SECOND));
 
         if (currentMatch.getTennisMatch().isFinished()) {
-            Player player = currentMatch.winnerPlayer();
+            Player player = currentMatch.getWinnerPlayer();
             currentMatchResponseDto.setWinnerName(player.getName());
 
         }
         return currentMatchResponseDto;
     }
 
-    public CurrentMatchResponseDto getCurrentScore(UUID uuid) {
+    public MatchScoreResponseDto getScore(UUID uuid) {
         if (uuid == null) {
             throw new ValidationException();
         }
-        CurrentMatch currentMatch = currentMatches.get(uuid);
+        ActiveMatch currentMatch = currentMatches.get(uuid);
         if (!currentMatches.containsKey(uuid)) {
             throw new NotFoundException(uuid);
         }
         if (currentMatch.getTennisMatch().isFinished()) {
             throw new MatchAlreadyFinishedException();
         }
-        return buildMatchResponseValues(currentMatch);
+        return toMatchScoreResponseDto(currentMatch);
 
     }
 
-    public List<MatchDto> finishedMatches() {
-        List<Match> matches = matchDao.findAll();
-        if (matches.isEmpty()) {
-            return List.of();
-        }
-        List<MatchDto> matchDtoList = new ArrayList<>();
-        for (Match matchDto : matches) {
-            matchDtoList.add(toResponseDto(matchDto));
-        }
-        return matchDtoList;
-    }
 
-    private MatchDto toResponseDto(Match match) {
+    private MatchDto toMatchDto(Match match) {
         return new MatchDto(
                 match.getPlayer1().getName(),
                 match.getPlayer2().getName(),
@@ -174,42 +163,45 @@ public class MatchesService {
 
     }
 
-    public List<MatchDto> getFinishedMatchesByName(String name) {
-        if (name == null || name.isBlank()) {
-            return finishedMatches();
+
+    public MatchesPageDto getFinishedMatchesPage(String name, int page) {
+        String normalizedName = null;
+        if (name != null && !name.isBlank()) {
+            normalizedName = playerNameValidator.normalizeAndValidate(name);
         }
-        String normalizedName = playerValidator.normalizeAndValidateName(name);
-        List<Match> matches = matchDao.findByName(normalizedName);
-        if (matches.isEmpty()) {
-            return List.of();
+
+        long totalMatches;
+        if (normalizedName == null) {
+            totalMatches = matchDao.countFinished();
+        } else {
+            totalMatches = matchDao.countFinishedByPlayerName(normalizedName);
         }
-        List<MatchDto> matchDtoList = new ArrayList<>();
-        for (Match matchDto : matches) {
-            matchDtoList.add(toResponseDto(matchDto));
+
+        int totalPages = (int) ((totalMatches + PAGE_SIZE - 1) / PAGE_SIZE);
+        int validPage = clampPage(totalPages, page);
+
+        int offset = (validPage - 1) * PAGE_SIZE;
+
+        List<Match> matches;
+        if (normalizedName == null) {
+            matches = matchDao.findFinished(PAGE_SIZE, offset);
+        } else {
+            matches = matchDao.findFinishedByPlayerName(normalizedName, PAGE_SIZE, offset);
         }
-        return matchDtoList;
+        List<MatchDto> matchesOnPage = new ArrayList<>();
+        for (Match match : matches) {
+            matchesOnPage.add(toMatchDto(match));
+        }
+
+        MatchesPageDto matchesPageDto = new MatchesPageDto();
+        matchesPageDto.setTotalPages(totalPages);
+        matchesPageDto.setCurrentPage(validPage);
+        matchesPageDto.setMatches(matchesOnPage);
+
+        return matchesPageDto;
     }
 
-    public MatchDtoWithPages matchesByName(String name, int page) {
-        MatchDtoWithPages matchDtoWithPages = new MatchDtoWithPages();
-        List<MatchDto> allMatches = getFinishedMatchesByName(name);
-
-        int totalPages = (allMatches.size() + PAGE_SIZE - 1) / PAGE_SIZE;
-        int validPage = validatePage(totalPages, page);
-
-        int fromIndex = (validPage - 1) * PAGE_SIZE;
-
-        int toIndex = Math.min(fromIndex + PAGE_SIZE, allMatches.size());
-
-        List<MatchDto> matchesOnPage = new ArrayList<>(allMatches.subList(fromIndex, toIndex));
-        matchDtoWithPages.setTotalPages(totalPages);
-        matchDtoWithPages.setCurrentPage(validPage);
-        matchDtoWithPages.setMatches(matchesOnPage);
-
-        return matchDtoWithPages;
-    }
-
-    private int validatePage(int totalPages, int page) {
+    private int clampPage(int totalPages, int page) {
         if (totalPages == 0) {
             return 1;
         }

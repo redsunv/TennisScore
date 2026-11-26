@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = DatabaseConfig.class)
 class DatabaseConfigTest {
-
     @Autowired
     private DatabaseConfig databaseConfig;
 

@@ -6,7 +6,7 @@ import org.example.tennisscore.entity.Player;
 import org.example.tennisscore.exception.NotFoundException;
 import org.example.tennisscore.exception.PlayerAlreadyExistsException;
 import org.example.tennisscore.exception.ValidationException;
-import org.example.tennisscore.validator.PlayerValidator;
+import org.example.tennisscore.validator.PlayerNameValidator;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -21,11 +21,11 @@ import static org.mockito.Mockito.when;
 public class PlayerServiceTest {
 
     private PlayerDao daoMock;
-    private PlayerValidator validatorMock;
+    private PlayerNameValidator validatorMock;
 
     private void createMocks() {
         daoMock = Mockito.mock(PlayerDao.class);
-        validatorMock = Mockito.mock(PlayerValidator.class);
+        validatorMock = Mockito.mock(PlayerNameValidator.class);
     }
 
     @Test
@@ -39,7 +39,7 @@ public class PlayerServiceTest {
 
         PlayerService playerService = new PlayerService(daoMock, validatorMock);
 
-        Player player = playerService.get(1L);
+        Player player = playerService.getById(1L);
         assertEquals(player.getId(), 1L);
         assertEquals(player.getName(), "Name");
 
@@ -54,7 +54,7 @@ public class PlayerServiceTest {
 
         PlayerService playerService = new PlayerService(daoMock, validatorMock);
         try {
-            playerService.get(334L);
+            playerService.getById(334L);
             fail("Должен быть NotFoundException");
         } catch (NotFoundException e) {
             assertEquals("Игрок не найден: 334", e.getMessage());
@@ -97,7 +97,7 @@ public class PlayerServiceTest {
 
         createMocks();
 
-        when(validatorMock.normalizeAndValidateName("OleG monGol")).thenReturn("Oleg Mongol");
+        when(validatorMock.normalizeAndValidate("OleG monGol")).thenReturn("Oleg Mongol");
         when(daoMock.findByName("Oleg Mongol")).thenReturn(null);
 
         PlayerService playerService = new PlayerService(daoMock, validatorMock);
@@ -107,7 +107,7 @@ public class PlayerServiceTest {
 
         Mockito.verify(daoMock).save(any(Player.class));
         Mockito.verify(daoMock).findByName("Oleg Mongol");
-        Mockito.verify(validatorMock).normalizeAndValidateName("OleG monGol");
+        Mockito.verify(validatorMock).normalizeAndValidate("OleG monGol");
 
     }
 
@@ -116,7 +116,7 @@ public class PlayerServiceTest {
         PlayerRequestDto requestDto = new PlayerRequestDto("Swinka PEppa");
 
         createMocks();
-        when(validatorMock.normalizeAndValidateName("Swinka PEppa")).thenReturn("Swinka Peppa");
+        when(validatorMock.normalizeAndValidate("Swinka PEppa")).thenReturn("Swinka Peppa");
         when(daoMock.findByName("Swinka Peppa")).
                 thenReturn(new Player("Swinka Peppa"));
 
@@ -130,7 +130,7 @@ public class PlayerServiceTest {
         }
         Mockito.verify(daoMock, Mockito.never()).save(any(Player.class));
         Mockito.verify(daoMock).findByName("Swinka Peppa");
-        Mockito.verify(validatorMock).normalizeAndValidateName(requestDto.getName());
+        Mockito.verify(validatorMock).normalizeAndValidate(requestDto.getName());
     }
 
     @Test
@@ -138,7 +138,7 @@ public class PlayerServiceTest {
         PlayerRequestDto requestDto = new PlayerRequestDto("иВАН");
 
         createMocks();
-        when(validatorMock.normalizeAndValidateName("иВАН")).thenReturn("Иван");
+        when(validatorMock.normalizeAndValidate("иВАН")).thenReturn("Иван");
         when(daoMock.findByName("Иван")).thenReturn(new Player("Иван"));
 
         PlayerService playerService = new PlayerService(daoMock, validatorMock);
@@ -159,7 +159,7 @@ public class PlayerServiceTest {
         createMocks();
 
         Mockito.doThrow(new ValidationException("Имя обязательно"))
-                .when(validatorMock).normalizeAndValidateName(requestDto.getName());
+                .when(validatorMock).normalizeAndValidate(requestDto.getName());
 
         PlayerService playerService = new PlayerService(daoMock, validatorMock);
 
@@ -178,7 +178,7 @@ public class PlayerServiceTest {
 
         createMocks();
 
-        when(validatorMock.normalizeAndValidateName(name)).thenReturn(name);
+        when(validatorMock.normalizeAndValidate(name)).thenReturn(name);
         when(daoMock.findByName(name)).thenReturn(null);
 
         PlayerService playerService = new PlayerService(daoMock, validatorMock);
@@ -187,7 +187,7 @@ public class PlayerServiceTest {
 
         Mockito.verify(daoMock).save(any(Player.class));
         Mockito.verify(daoMock).findByName(name);
-        Mockito.verify(validatorMock).normalizeAndValidateName(name);
+        Mockito.verify(validatorMock).normalizeAndValidate(name);
 
     }
 
@@ -197,7 +197,7 @@ public class PlayerServiceTest {
 
         String name = "Swinka Peppa";
         Player existingPlayer = new Player(name);
-        when(validatorMock.normalizeAndValidateName(name)).thenReturn(name);
+        when(validatorMock.normalizeAndValidate(name)).thenReturn(name);
         when(daoMock.findByName(name)).thenReturn(existingPlayer);
 
         PlayerService playerService = new PlayerService(daoMock, validatorMock);
@@ -206,7 +206,7 @@ public class PlayerServiceTest {
         assertThat(result).isSameAs(existingPlayer);
         Mockito.verify(daoMock).findByName(name);
         Mockito.verify(daoMock, Mockito.never()).save(any(Player.class));
-        Mockito.verify(validatorMock).normalizeAndValidateName(name);
+        Mockito.verify(validatorMock).normalizeAndValidate(name);
     }
 
 }

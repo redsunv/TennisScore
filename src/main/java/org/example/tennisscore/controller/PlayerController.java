@@ -25,7 +25,7 @@ public class PlayerController {
 
     @GetMapping("/{id}")
     public PlayerResponseDto getById(@PathVariable Long id) {
-        Player player = playerService.get(id);
+        Player player = playerService.getById(id);
         return new PlayerResponseDto(player.getId(), player.getName());
     }
 

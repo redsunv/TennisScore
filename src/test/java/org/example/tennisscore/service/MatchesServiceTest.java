@@ -1,21 +1,19 @@
 package org.example.tennisscore.service;
 
 import org.example.tennisscore.dao.MatchDao;
-import org.example.tennisscore.dto.match.CurrentMatchResponseDto;
-import org.example.tennisscore.dto.match.MatchDto;
+import org.example.tennisscore.dto.match.MatchScoreResponseDto;
+import org.example.tennisscore.dto.match.MatchesPageDto;
 import org.example.tennisscore.dto.player.PlayerScoreDto;
-import org.example.tennisscore.entity.Match;
 import org.example.tennisscore.entity.Player;
 import org.example.tennisscore.exception.MatchAlreadyFinishedException;
 import org.example.tennisscore.model.Point;
 import org.example.tennisscore.model.Side;
 import org.example.tennisscore.model.TennisMatch;
-import org.example.tennisscore.validator.PlayerValidator;
+import org.example.tennisscore.validator.PlayerNameValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,7 +24,7 @@ import static org.mockito.Mockito.*;
 public class MatchesServiceTest {
 
     private PlayerService playerService;
-    private PlayerValidator playerValidator;
+    private PlayerNameValidator playerNameValidator;
     private MatchDao matchDao;
     private MatchesService matchesService;
 
@@ -37,14 +35,14 @@ public class MatchesServiceTest {
     void setUp() {
         playerService = mock(PlayerService.class);
         matchDao = Mockito.mock(MatchDao.class);
-        playerValidator = Mockito.mock(PlayerValidator.class);
-        matchesService = new MatchesService(playerService, matchDao, playerValidator);
+        playerNameValidator = Mockito.mock(PlayerNameValidator.class);
+        matchesService = new MatchesService(playerService, matchDao, playerNameValidator);
 
         player = new Player("Мышка Артем");
         player1 = new Player("Мышка Марина");
 
-        when(playerValidator.normalizeAndValidateName("Мышка Артем")).thenReturn("Мышка Артем");
-        when(playerValidator.normalizeAndValidateName("Мышка Марина")).thenReturn("Мышка Марина");
+        when(playerNameValidator.normalizeAndValidate("Мышка Артем")).thenReturn("Мышка Артем");
+        when(playerNameValidator.normalizeAndValidate("Мышка Марина")).thenReturn("Мышка Марина");
         when(playerService.findOrCreate("Мышка Артем")).thenReturn(player);
         when(playerService.findOrCreate("Мышка Марина")).thenReturn(player1);
     }
@@ -80,9 +78,9 @@ public class MatchesServiceTest {
         }
     }
 
-    private CurrentMatch createMatch() {
-        UUID uuid = matchesService.create(player.getName(), player1.getName());
-        return matchesService.getMatch(uuid);
+    private ActiveMatch createMatch() {
+        UUID uuid = matchesService.createMatch(player.getName(), player1.getName());
+        return matchesService.findActiveMatch(uuid);
     }
 
     private String displayOf(Point point) {
@@ -90,8 +88,8 @@ public class MatchesServiceTest {
     }
 
     @Test
-    public void createActiveMatch_shouldReturnActiveMatch() {
-        CurrentMatch match = matchesService.createActiveMatch(player, player1);
+    public void startMatch_shouldReturnActiveMatch() {
+        ActiveMatch match = matchesService.startMatch(player, player1);
 
         assertThat(match).isNotNull();
         assertThat(match.getId()).isNotNull();
@@ -101,9 +99,9 @@ public class MatchesServiceTest {
 
     @Test
     public void create_shouldReturnUUID() {
-        UUID uuid = matchesService.create(player.getName(), player1.getName());
+        UUID uuid = matchesService.createMatch(player.getName(), player1.getName());
 
-        CurrentMatch match = matchesService.getMatch(uuid);
+        ActiveMatch match = matchesService.findActiveMatch(uuid);
         assertThat(match).isNotNull();
         assertThat(match.getId()).isEqualTo(uuid);
         assertThat(match.getPlayer(Side.FIRST)).isSameAs(player);
@@ -112,10 +110,10 @@ public class MatchesServiceTest {
 
     @Test
     public void addPoint_ShouldReturnPlayersScoreDto() {
-        CurrentMatch match = createMatch();
+        ActiveMatch match = createMatch();
         Side first = match.getSideOfName(player.getName());
 
-        CurrentMatchResponseDto dto = matchesService.addOnePoint(match.getId(), player.getName());
+        MatchScoreResponseDto dto = matchesService.addPoint(match.getId(), player.getName());
 
         assertThat(dto.getFirstPlayer().getName()).isEqualTo(player.getName());
         assertThat(dto.getFirstPlayer().getPoints())
@@ -123,8 +121,8 @@ public class MatchesServiceTest {
     }
 
     @Test
-    public void buildPlayerScore_ShouldReturnPlayerScoreDto() {
-        CurrentMatch match = createMatch();
+    public void toPlayerScoreDto_ShouldReturnPlayerScoreDto() {
+        ActiveMatch match = createMatch();
         Side first = match.getSideOfName(player.getName());
         Side second = match.getSideOfName(player1.getName());
 
@@ -132,8 +130,8 @@ public class MatchesServiceTest {
         winSet(match.getTennisMatch(), second);
         winSet(match.getTennisMatch(), first);
 
-        PlayerScoreDto dto1 = matchesService.buildPlayerScore(match, first);
-        PlayerScoreDto dto2 = matchesService.buildPlayerScore(match, second);
+        PlayerScoreDto dto1 = matchesService.toPlayerScoreDto(match, first);
+        PlayerScoreDto dto2 = matchesService.toPlayerScoreDto(match, second);
 
         assertThat(displayOf(match.getTennisMatch().getSetScore().getPoint(first)))
                 .isEqualTo(dto1.getPoints());
@@ -157,15 +155,15 @@ public class MatchesServiceTest {
 
         assertThat(match.getTennisMatch().isFinished()).isTrue();
 
-        Side winnerCurrentMatch = match.getSideOfName(match.winnerPlayer().getName());
+        Side winnerActiveMatch = match.getSideOfName(match.getWinnerPlayer().getName());
         Side winnerTennisMatch = match.getTennisMatch().winner().orElseThrow();
-        assertThat(winnerTennisMatch).isEqualTo(winnerCurrentMatch);
-        assertThat(winnerCurrentMatch).isEqualTo(first);
+        assertThat(winnerTennisMatch).isEqualTo(winnerActiveMatch);
+        assertThat(winnerActiveMatch).isEqualTo(first);
     }
 
     @Test
-    public void addOnePoint_ShouldReturnExceptionWhenMatchIsFinished() {
-        CurrentMatch match = createMatch();
+    public void addPoint_ShouldReturnExceptionWhenMatchIsFinished() {
+        ActiveMatch match = createMatch();
         Side first = match.getSideOfName(player.getName());
         Side second = match.getSideOfName(player1.getName());
 
@@ -180,12 +178,12 @@ public class MatchesServiceTest {
                 .containsEntry(second, 1);
 
         assertThrows(MatchAlreadyFinishedException.class,
-                () -> matchesService.addOnePoint(match.getId(), player.getName()));
+                () -> matchesService.addPoint(match.getId(), player.getName()));
     }
 
     @Test
-    public void addOnePoint_ShouldReturnMatchResponseDto() {
-        CurrentMatch match = createMatch();
+    public void addPoint_ShouldReturnMatchScoreResponseDto() {
+        ActiveMatch match = createMatch();
         Side first = match.getSideOfName(player.getName());
         Side second = match.getSideOfName(player1.getName());
 
@@ -199,7 +197,7 @@ public class MatchesServiceTest {
                 .containsEntry(first, 2)
                 .containsEntry(second, 1);
 
-        CurrentMatchResponseDto dto = matchesService.buildMatchResponseValues(match);
+        MatchScoreResponseDto dto = matchesService.toMatchScoreResponseDto(match);
 
         assertThat(dto.getFirstPlayer().getPoints())
                 .isEqualTo(displayOf(match.getTennisMatch().getSetScore().getPoint(first)));
@@ -221,12 +219,12 @@ public class MatchesServiceTest {
         assertThat(dto.getSecondPlayer().getSets())
                 .isEqualTo(match.getTennisMatch().getSetsWon().get(second));
 
-        assertThat(dto.getWinnerName()).isEqualTo(match.winnerPlayer().getName());
+        assertThat(dto.getWinnerName()).isEqualTo(match.getWinnerPlayer().getName());
     }
 
     @Test
     public void addPoint_TieBreakShouldReturnPlayersScoreDto() {
-        CurrentMatch match = createMatch();
+        ActiveMatch match = createMatch();
         Side first = match.getSideOfName(player.getName());
         Side second = match.getSideOfName(player1.getName());
 
@@ -242,8 +240,8 @@ public class MatchesServiceTest {
         pointsTieBreak(match.getTennisMatch(), second, 6);
         assertThat(match.getTennisMatch().getSetScore().getTieBreakPoint(second)).isEqualTo(6);
 
-        PlayerScoreDto dto1 = matchesService.buildPlayerScore(match, first);
-        PlayerScoreDto dto2 = matchesService.buildPlayerScore(match, second);
+        PlayerScoreDto dto1 = matchesService.toPlayerScoreDto(match, first);
+        PlayerScoreDto dto2 = matchesService.toPlayerScoreDto(match, second);
 
         assertThat(dto2.getTieBreakPoints())
                 .isEqualTo(match.getTennisMatch().getSetScore().getTieBreakPoint(second));
@@ -253,14 +251,14 @@ public class MatchesServiceTest {
         pointsTieBreak(match.getTennisMatch(), second, 1);
         assertThat(match.getTennisMatch().getSetScore().getTieBreakPoint(second)).isEqualTo(7);
 
-        PlayerScoreDto dto2After = matchesService.buildPlayerScore(match, second);
+        PlayerScoreDto dto2After = matchesService.toPlayerScoreDto(match, second);
         assertThat(dto2After.getTieBreakPoints())
                 .isEqualTo(match.getTennisMatch().getSetScore().getTieBreakPoint(second));
     }
 
     @Test
     public void addPoint_TieBreakShouldReturnMatchResponseDto() {
-        CurrentMatch match = createMatch();
+        ActiveMatch match = createMatch();
         Side first = match.getSideOfName(player.getName());
         Side second = match.getSideOfName(player1.getName());
 
@@ -269,11 +267,11 @@ public class MatchesServiceTest {
         winSet(match.getTennisMatch(), second);
         winSet(match.getTennisMatch(), first);
 
-        CurrentMatchResponseDto dto = matchesService.buildMatchResponseValues(match);
+        MatchScoreResponseDto dto = matchesService.toMatchScoreResponseDto(match);
 
         assertThat(match.getTennisMatch().isFinished()).isTrue();
         assertThat(match.getTennisMatch().winner()).isEqualTo(Optional.of(first));
-        assertThat(dto.getWinnerName()).isEqualTo(match.winnerPlayer().getName());
+        assertThat(dto.getWinnerName()).isEqualTo(match.getWinnerPlayer().getName());
 
         assertThat(dto.getFirstPlayer().getPoints())
                 .isEqualTo(displayOf(match.getTennisMatch().getSetScore().getPoint(first)));
@@ -297,38 +295,25 @@ public class MatchesServiceTest {
     }
 
     @Test
-    public void getFinishedMatchesByName_shouldReturnMatchList() {
-        when(matchDao.findByName("Мышка Артем")).thenReturn(List.of(
-                new Match(player, player1, player)
-        ));
+    public void getFinishedMatchesPage_shouldReturnShouldReturnMatchPageDto(){
+        ActiveMatch match = createMatch();
+        Side first = match.getSideOfName(player.getName());
+        Side second = match.getSideOfName(player1.getName());
 
-        List<MatchDto> result = matchesService.getFinishedMatchesByName("Мышка Артем");
+        winSet(match.getTennisMatch(), first);
+        winSet(match.getTennisMatch(), second);
+        winSet(match.getTennisMatch(), first);
 
-        assertThat(result).hasSize(1);
-        MatchDto dto = result.get(0);
-        assertThat(dto.getFirstPlayerName()).isEqualTo("Мышка Артем");
-        assertThat(dto.getSecondPlayerName()).isEqualTo("Мышка Марина");
-        assertThat(dto.getWinnerName()).isEqualTo("Мышка Артем");
-    }
+        assertThat(match.getTennisMatch().isFinished()).isTrue();
+        assertThat(match.getTennisMatch().winner()).isEqualTo(Optional.of(first));
+        assertThat(match.getTennisMatch().getSetsWon())
+                .containsEntry(first, 2)
+                .containsEntry(second, 1);
 
-    @Test
-    public void getFinishedMatchesByName_shouldReturnEmptyListWhenNoMatches() {
-        when(matchDao.findByName("Мышка Артем")).thenReturn(List.of());
+       MatchesPageDto matchesPageDto = matchesService.getFinishedMatchesPage(first.name(),1);
 
-        List<MatchDto> result = matchesService.getFinishedMatchesByName("Мышка Артем");
 
-        assertThat(result).isEmpty();
-    }
 
-    @Test
-    public void getFinishedMatchesByName_shouldReturnAllWhenNameBlank() {
-        when(matchDao.findAll()).thenReturn(List.of(
-                new Match(new Player("A"), new Player("B"), new Player("A"))
-        ));
 
-        List<MatchDto> result = matchesService.getFinishedMatchesByName("   ");
-
-        assertThat(result).hasSize(1);
-        verify(matchDao).findAll();
     }
 }

@@ -1,12 +1,12 @@
 package org.example.tennisscore.exception;
 
 import lombok.Getter;
-import org.example.tennisscore.exception.controllerException.BaseApiException;
+import org.example.tennisscore.exception.error.ApiException;
 import org.springframework.http.HttpStatus;
 
 import java.util.UUID;
 @Getter
-public class NotFoundException extends BaseApiException {
+public class NotFoundException extends ApiException {
 
     public NotFoundException(UUID id) {
         super("Матч с id: " + id + " не найден", HttpStatus.NOT_FOUND);

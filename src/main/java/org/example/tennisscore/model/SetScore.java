@@ -90,7 +90,6 @@ public class SetScore implements Score {
 
         }
 
-
     }
 
     @Override

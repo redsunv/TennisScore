@@ -43,27 +43,56 @@ public class MatchDao {
 
     }
 
-    public List<Match> findAll() {
-        try (Session session = sessionFactory.openSession()) {
-            return session.createQuery("FROM Match m " +
-                    "JOIN FETCH m.player1 " +
-                    "JOIN FETCH m.player2 " +
-                    "LEFT JOIN FETCH m.winner " +
-                    "ORDER BY m.id", Match.class).list();
-        }
 
+
+
+    public long countFinished() {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                            "SELECT COUNT(*) FROM Match ",
+                            Long.class)
+                    .getSingleResult();
+        }
     }
 
-    public List<Match> findByName(String name) {
+    public long countFinishedByPlayerName(String name) {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                            "SELECT COUNT(*) FROM Match m " +
+                                    "WHERE (m.player1.name = :name OR m.player2.name = :name)",
+                            Long.class)
+                    .setParameter("name", name)
+                    .getSingleResult();
+        }
+    }
+    public  List<Match>  findFinished(int limit, int offset) {
         try (Session session = sessionFactory.openSession()) {
             return session.createQuery(
                             "FROM Match m " +
-                                    "JOIN FETCH m.player1 "
-                                    +"JOIN FETCH m.player2 "
-                                    +"LEFT JOIN FETCH m.winner " +
-                                    "WHERE m.player1.name = :name OR m.player2.name = :name " + "ORDER BY m.id", Match.class)
-                    .setParameter("name", name).getResultList();
-
+                                    "JOIN FETCH m.player1 " +
+                                    "JOIN FETCH m.player2 " +
+                                    "LEFT JOIN FETCH m.winner " +
+                                    "ORDER BY m.id",
+                            Match.class)
+                    .setFirstResult(offset)
+                    .setMaxResults(limit)
+                    .getResultList();
         }
     }
+        public  List<Match>  findFinishedByPlayerName(String name, int limit, int offset) {
+            try (Session session = sessionFactory.openSession()) {
+                return session.createQuery(
+                                "FROM Match m " +
+                                        "JOIN FETCH m.player1 "
+                                        + "JOIN FETCH m.player2 "
+                                        + "LEFT JOIN FETCH m.winner " +
+                                        "WHERE (m.player1.name = :name OR m.player2.name = :name) " + "ORDER BY m.id", Match.class)
+                        .setParameter("name", name)
+                        .setFirstResult(offset)
+                        .setMaxResults(limit)
+                        .getResultList();
+            }
+    }
+
+
 }

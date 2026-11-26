@@ -26,7 +26,7 @@ public class MatchesControllerTest {
         UUID expectedUuid = UUID.randomUUID();
 
         MatchesService service = mock(MatchesService.class);
-        when(service.create(anyString(), anyString())).thenReturn(expectedUuid);
+        when(service.createMatch(anyString(), anyString())).thenReturn(expectedUuid);
 
         MatchesController controller = new MatchesController(service);
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
@@ -48,7 +48,7 @@ public class MatchesControllerTest {
         ArgumentCaptor<String> firstCaptor  = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<String> secondCaptor = ArgumentCaptor.forClass(String.class);
 
-        verify(service).create(firstCaptor.capture(), secondCaptor.capture());
+        verify(service).createMatch(firstCaptor.capture(), secondCaptor.capture());
 
         assertThat(firstCaptor.getValue()).isEqualTo("Водка Пивасовна");
         assertThat(secondCaptor.getValue()).isEqualTo("Котлетка Пюрешковна");

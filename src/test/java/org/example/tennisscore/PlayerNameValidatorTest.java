@@ -2,16 +2,16 @@ package org.example.tennisscore;
 
 import org.example.tennisscore.dto.player.PlayerRequestDto;
 import org.example.tennisscore.exception.ValidationException;
-import org.example.tennisscore.validator.PlayerValidator;
+import org.example.tennisscore.validator.PlayerNameValidator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class PlayerValidatorTest {
+class PlayerNameValidatorTest {
 
-    private final PlayerValidator validator = new PlayerValidator();
+    private final PlayerNameValidator validator = new PlayerNameValidator();
 
     @Test
     void validateName_shouldRejectNull() {
@@ -46,7 +46,7 @@ class PlayerValidatorTest {
         String name = request.getName();
 
         ValidationException exception = assertValidationException(name);
-        assertEquals("Имя может содержать только буквы и пробел", exception.getMessage());
+        assertEquals("Имя должно содержать от 2 до 50 символов и состоять только из букв и пробелов", exception.getMessage());
     }
 
     @Test
@@ -55,7 +55,7 @@ class PlayerValidatorTest {
         String name = request.getName();
 
         ValidationException exception = assertValidationException(name);
-        assertEquals("Имя может содержать только буквы и пробел", exception.getMessage());
+        assertEquals("Имя должно содержать от 2 до 50 символов и состоять только из букв и пробелов", exception.getMessage());
     }
 
     @Test
@@ -64,7 +64,7 @@ class PlayerValidatorTest {
         String name = request.getName();
 
         ValidationException exception = assertValidationException(name);
-        assertEquals("Имя может содержать только буквы и пробел", exception.getMessage());
+        assertEquals("Имя должно содержать от 2 до 50 символов и состоять только из букв и пробелов", exception.getMessage());
     }
 
     @Test
@@ -73,7 +73,7 @@ class PlayerValidatorTest {
         String name = request.getName();
 
         ValidationException exception = assertValidationException(name);
-        assertEquals("Имя от 2 до 50 символов", exception.getMessage());
+        assertEquals("Имя должно содержать от 2 до 50 символов и состоять только из букв и пробелов", exception.getMessage());
     }
 
     @Test
@@ -82,7 +82,7 @@ class PlayerValidatorTest {
         String name = request.getName();
 
         ValidationException exception = assertValidationException(name);
-        assertEquals("Имя от 2 до 50 символов", exception.getMessage());
+        assertEquals("Имя должно содержать от 2 до 50 символов и состоять только из букв и пробелов", exception.getMessage());
     }
 
     @Test
@@ -90,7 +90,7 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("Иван");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidate(name));
     }
 
     @Test
@@ -98,7 +98,7 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("John");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidate(name));
     }
 
     @Test
@@ -106,7 +106,7 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("Иван Петров");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidate(name));
     }
 
     @Test
@@ -115,7 +115,7 @@ class PlayerValidatorTest {
         String name = request.getName();
 
         ValidationException exception = assertValidationException(name);
-        assertEquals("Имя может содержать только буквы и пробел", exception.getMessage());
+        assertEquals("Имя должно содержать от 2 до 50 символов и состоять только из букв и пробелов", exception.getMessage());
     }
 
     @Test
@@ -123,7 +123,7 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("Ab");
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidate(name));
     }
 
     @Test
@@ -131,11 +131,11 @@ class PlayerValidatorTest {
         PlayerRequestDto request = new PlayerRequestDto("A".repeat(50));
         String name = request.getName();
 
-        assertDoesNotThrow(() -> validator.normalizeAndValidateName(name));
+        assertDoesNotThrow(() -> validator.normalizeAndValidate(name));
     }
 
     private ValidationException assertValidationException(String name) {
         return assertThrows(ValidationException.class,
-                () -> validator.normalizeAndValidateName(name));
+                () -> validator.normalizeAndValidate(name));
     }
 }

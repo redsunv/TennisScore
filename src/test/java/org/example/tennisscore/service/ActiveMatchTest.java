@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
-public class CurrentMatchTest {
-    private CurrentMatch currentMatch;
+public class ActiveMatchTest {
+    private ActiveMatch currentMatch;
 
 
     private void winGame(TennisMatch tennisMatch,Side side) {
@@ -36,7 +36,7 @@ public class CurrentMatchTest {
         Player player = new Player("Мышка Артем");
         Player player1 = new Player("Мышка Марина");
 
-        currentMatch = new CurrentMatch(player, player1);
+        currentMatch = new ActiveMatch(player, player1);
 
         Player result = currentMatch.getPlayer(Side.FIRST);
         assertEquals(player, result);
@@ -48,7 +48,7 @@ public class CurrentMatchTest {
         Player player = new Player("Мышка Артем");
         Player player1 = new Player("Мышка Марина");
 
-        currentMatch = new CurrentMatch(player, player1);
+        currentMatch = new ActiveMatch(player, player1);
 
         Player result = currentMatch.getPlayer(Side.SECOND);
         assertEquals(player1, result);
@@ -60,7 +60,7 @@ public class CurrentMatchTest {
         Player player = new Player("Мышка Артем");
         Player player1 = new Player("Мышка Марина");
 
-        currentMatch = new CurrentMatch(player, player1);
+        currentMatch = new ActiveMatch(player, player1);
 
         Side result = currentMatch.getSideOfName(player.getName());
         assertEquals(Side.FIRST, result);
@@ -72,7 +72,7 @@ public class CurrentMatchTest {
         Player player = new Player("Мышка Артем");
         Player player1 = new Player("Мышка Марина");
 
-        currentMatch = new CurrentMatch(player, player1);
+        currentMatch = new ActiveMatch(player, player1);
 
         Side result = currentMatch.getSideOfName(player1.getName());
         assertEquals(Side.SECOND, result);
@@ -85,7 +85,7 @@ public class CurrentMatchTest {
         Player player = new Player("Мышка Артем");
         Player player1 = new Player("Мышка Марина");
 
-        currentMatch = new CurrentMatch(player, player1);
+        currentMatch = new ActiveMatch(player, player1);
 
         assertThrows(
                 NotFoundException.class,
@@ -97,11 +97,11 @@ public class CurrentMatchTest {
         Player player = new Player("Мышка Артем");
         Player player1 = new Player("Мышка Марина");
 
-        currentMatch = new CurrentMatch(player, player1);
+        currentMatch = new ActiveMatch(player, player1);
 
         MatchNotFinishedException exception = assertThrows(
                 MatchNotFinishedException.class,
-                () -> currentMatch.winnerPlayer());
+                () -> currentMatch.getWinnerPlayer());
 
         assertEquals("Матч ещё не завершён", exception.getMessage());
     }
@@ -111,7 +111,7 @@ public class CurrentMatchTest {
         Player player = new Player("Мышка Артем");
         Player player1 = new Player("Мышка Марина");
 
-        currentMatch = new CurrentMatch(player, player1);
+        currentMatch = new ActiveMatch(player, player1);
         TennisMatch tennisMatch = currentMatch.getTennisMatch();
 
         winSet(tennisMatch,Side.FIRST);
@@ -124,7 +124,7 @@ public class CurrentMatchTest {
                 .containsEntry(Side.FIRST, 2)
                 .containsEntry(Side.SECOND, 0);
 
-        Player winner = currentMatch.winnerPlayer();
+        Player winner = currentMatch.getWinnerPlayer();
 
         assertEquals(player.getName(), winner.getName());
 
@@ -135,7 +135,7 @@ public class CurrentMatchTest {
         Player player = new Player("Мышка Артем");
         Player player1 = new Player("Мышка Марина");
 
-        currentMatch = new CurrentMatch(player, player1);
+        currentMatch = new ActiveMatch(player, player1);
         TennisMatch tennisMatch = currentMatch.getTennisMatch();
 
         winSet(tennisMatch, Side.SECOND);
@@ -144,7 +144,7 @@ public class CurrentMatchTest {
         assertThat(tennisMatch.isFinished()).isTrue();
         assertThat(tennisMatch.winner()).isEqualTo(Optional.of(Side.SECOND));
 
-        Player winner = currentMatch.winnerPlayer();
+        Player winner = currentMatch.getWinnerPlayer();
 
         assertEquals(player1.getName(), winner.getName());
     }
