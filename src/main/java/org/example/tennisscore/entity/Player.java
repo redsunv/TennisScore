@@ -15,7 +15,7 @@ public class Player {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-@Column(name = "name", nullable = false, unique = true, length = 250)
+@Column(name = "name", nullable = false, unique = true, length = 50)
     private String name;
     public Player(String name) {
         this.name = name;

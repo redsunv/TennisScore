@@ -11,11 +11,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import static org.assertj.core.api.Assertions.assertThat;
 
-
+@TestPropertySource("classpath:application-test.properties")
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = DatabaseConfig.class)
 class DatabaseConfigTest {
@@ -43,8 +44,8 @@ class DatabaseConfigTest {
                 .isEqualTo(envValue);
 
         assertThat(fieldValue)
-                .as("Для PostgreSQL драйвер должен быть org.postgresql.Driver")
-                .isEqualTo("org.postgresql.Driver");
+                .as("драйвер должен быть org.h2.Driver")
+                .isEqualTo("org.h2.Driver");
 
 
     }
@@ -60,10 +61,24 @@ class DatabaseConfigTest {
                 .isEqualTo(envValue);
 
         assertThat(fieldValue)
-                .as("Для PostgreSQL url должен быть jdbc:postgresql://localhost:5432/postgres")
-                .isEqualTo("jdbc:postgresql://localhost:5432/postgres");
+                .as("Для PostgreSQL url должен быть jdbc:h2:mem:testdb;MODE=PostgreSQL")
+                .isEqualTo("jdbc:h2:mem:testdb;MODE=PostgreSQL");
 
 
+    }
+
+    @Test
+    void databasePassword_mustBeReplacedCorrectly() {
+        String fieldValue = (String) ReflectionTestUtils
+                .getField(databaseConfig, "databasePassword");
+
+        assertThat(fieldValue)
+                .as("Поле databasePassword должно быть заполнено")
+                .isNotNull();
+
+        assertThat(fieldValue)
+                .as("Пароль не должен остаться неразрешённым плейсхолдером")
+                .doesNotContain("${");
     }
 
     @Test
@@ -77,28 +92,12 @@ class DatabaseConfigTest {
                 .isEqualTo(envValue);
 
         assertThat(fieldValue)
-                .as("Для PostgreSQL username должен быть postgres")
-                .isEqualTo("postgres");
+                .as("username должен быть sa")
+                .isEqualTo("sa");
 
 
     }
 
-    @Test
-    void databasePassword_mustBeReplacedCorrectly() {
-        String fieldValue = (String) ReflectionTestUtils
-                .getField(databaseConfig, "databasePassword");
-        String envValue = environment.getProperty("db.password");
-
-        assertThat(fieldValue)
-                .as("Поле password должно быть заполнено")
-                .isEqualTo(envValue);
-
-        assertThat(fieldValue)
-                .as("Для PostgreSQL password должен быть 1234")
-                .isEqualTo("1234");
-
-
-    }
 
 
     @Test
@@ -119,12 +118,6 @@ class DatabaseConfigTest {
                     .isEqualTo(TransactionStatus.ACTIVE);
 
         }
-    }
-
-    @Test
-    void check() {
-        System.out.println(applicationContext.getBean(SessionFactory.class));
-
     }
 
 }
