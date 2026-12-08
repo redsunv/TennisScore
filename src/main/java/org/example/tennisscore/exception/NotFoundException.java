@@ -5,8 +5,14 @@ import org.example.tennisscore.exception.error.ApiException;
 import org.springframework.http.HttpStatus;
 
 import java.util.UUID;
-@Getter
+@Getter // У класса нет ни одного поля, поэтому геттер не нужен
 public class NotFoundException extends ApiException {
+
+    // Сообщения в исключениях принято писать на английском языке.
+
+    // Не стоит хардкодить сообщения для разных сущностей в разных конструкторах.
+        // NotFoundException вообще не должен ничего знать об игроках и матчах.
+        // Лучше просто принимать в конструктор сообщение.
 
     public NotFoundException(UUID id) {
         super("Матч с id: " + id + " не найден", HttpStatus.NOT_FOUND);

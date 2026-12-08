@@ -11,6 +11,8 @@ public enum Point {
     ADVANTAGE("AD");
 
 
+    // Доменная модель не должна знать то, как она отображается во View — это нарушает Принцип единой ответственности (SRP).
+        // В идеале эта логика должна быть в маппере.
     private final  String display;
 
     Point(String display) {

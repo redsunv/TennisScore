@@ -9,7 +9,11 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>war</packaging>
 
+<!-- Автосгенерированные комментарии с mvnrepository.com стоит удалять перед коммитом — они замусоривают pom.xml -->
+
     <properties>
+        <!-- Версию Java лучше вынести в properties: -->
+        <!--        <java.version>21</java.version>-->
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -37,6 +41,8 @@
             <version>5.24.0</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Зависимость нигде не используется в тестах — её можно удалить. -->
         <dependency>
             <groupId>org.hamcrest</groupId>
             <artifactId>hamcrest</artifactId>
@@ -47,6 +53,9 @@
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
+
+            <!-- Alpha и milestone версии программного обеспечения являются предварительными выпусками.
+                Лучше использовать стабильные (GA - General Availability) версии зависимостей. -->
             <version>4.0.0-M1</version>
             <scope>test</scope>
         </dependency>
@@ -130,6 +139,9 @@
                 <configuration>
                     <container>
                         <containerId>tomcat11x</containerId>
+
+                        <!-- Жёстко зашит локальный путь Windows.
+                            Лучше вынести путь в свойство или настроить <zipUrlInstaller> для автоматической загрузки Tomcat. -->
                         <home>C:\Program Files\apache-tomcat-11.0.20</home>
                     </container>
                     <deployables>
@@ -149,6 +161,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
+                    <!-- source и target уже заданы в <properties>, дублировать их здесь не нужно -->
                     <source>21</source>
                     <target>21</target>
                     <parameters>true</parameters>
