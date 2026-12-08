@@ -27,6 +27,9 @@ import javax.sql.DataSource;
 @PropertySource("classpath:application.properties")
 public class DatabaseConfig {
 
+    // TODO: Нарушение Принципа единой ответственности (SRP):
+        // Класс отвечает за инфраструктуру базы данных, но при этом сканирует сервисы и валидаторы (service, validator).
+
     @Value("${db.driver}")
     private String databaseDriver;
 
@@ -48,6 +51,7 @@ public class DatabaseConfig {
     @Value("${hibernate.hbm2ddl.auto}")
     private String hibernateHbm2ddlAuto;
 
+    // Этот бин можно не объявлять вручную — Spring регистрирует его автоматически.
     @Bean
     public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
         return new PropertySourcesPlaceholderConfigurer();
@@ -72,10 +76,16 @@ public class DatabaseConfig {
     }
 
 
+    // В Spring-проекте лучше не собирать SessionFactory вручную через MetadataSources,
+        // а доверить управление фреймворку (в паре с @EnableTransactionManagement):
+        // либо через стандартный JPA (LocalContainerEntityManagerFactoryBean + JpaTransactionManager),
+        // либо через LocalSessionFactoryBean + HibernateTransactionManager.
     @Bean
     public SessionFactory sessionFactory(DataSource dataSource) {
         StandardServiceRegistry registry =
                 new StandardServiceRegistryBuilder()
+
+                        // Можно вынести все строки в константы или использовать готовые из AvailableSettings.
                         .applySetting("hibernate.connection.datasource", dataSource)
                         .applySetting("hibernate.dialect", hibernateDialect)
                         .applySetting("hibernate.show_sql", hibernateShowSql)
@@ -88,7 +98,15 @@ public class DatabaseConfig {
                         .addAnnotatedClass(Match.class)
                         .buildMetadata();
 
+        // Если metadata.buildSessionFactory() выбросит исключение, созданный выше StandardServiceRegistry
+            // не будет уничтожен через StandardServiceRegistryBuilder.destroy(registry).
         SessionFactory sessionFactory = metadata.buildSessionFactory();
+
+        // Тело блока if всегда нужно оборачивать в {}
+        // Проверка if (sessionFactory == null) избыточна:
+            // под капотом metadata.buildSessionFactory() вызывает конструктор new SessionFactoryImpl(),
+            // который никогда не возвращает null.
+            // И при любой ошибке инициализации Hibernate сам выбросит исключение.
         if (sessionFactory == null) throw new RuntimeException("doesn't create SessionFactory");
         return sessionFactory;
     }

@@ -24,27 +24,50 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-@AllArgsConstructor
+@AllArgsConstructor // Даже если сейчас у класса есть только final поля, то всё равно лучше использовать
+    // максимально "узкую" аннотацию `@RequiredArgsConstructor` вместо `@AllArgsConstructor`.
+    // Чтобы при добавлении новых non-final полей они автоматически не попадали в параметры конструктора.
 @Service
 public class MatchesService {
 
+    // TODO: Класс совмещает несколько разных ответственностей:
+        // - работает с текущими матчами
+        // - работает с завершёнными матчами
+        // - управляет хранилищем активных матчей в памяти
+        // - занимается маппингом объектов
+        //
+        // Это нарушает принцип единой ответственности (SRP).
+        // Стоит разделить эти роли на несколько более специализированных классов.
+
+    // Код класса удобнее читать, когда вызываемые методы идут после вызывающих, а не перед ними.
+
+    // Стоит использовать классы через их интерфейсы — Map<UUID, ActiveMatch> currentMatches = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, ActiveMatch> currentMatches = new ConcurrentHashMap<>();
     private final PlayerService playerService;
     private final MatchDao matchDao;
     private final PlayerNameValidator playerNameValidator;
+
+    // Константы объявляются первыми (пишутся в самом верху) в классе.
+    // Размер страницы по умолчанию более уместно хранить в сервлете,
+        // так как в идеале он должен приходить с фронтенда.
+        // А сервис должен принимать это значение в качестве аргумента в методы.
     private static final int PAGE_SIZE = 10;
 
+    // Метод используется только в тестах — это недостаточная причина его существования в коде.
     ActiveMatch findActiveMatch(UUID id) {
         return currentMatches.get(id);
     }
 
-
+    // Метод не является частью публичного контракта класса, поэтому должен быть private.
     public ActiveMatch startMatch(Player firstPlayer, Player secondPlayer) {
+
+        // Опечатка: activeMatchMatch —> activeMatch
         ActiveMatch activeMatchMatch = new ActiveMatch(firstPlayer, secondPlayer);
         currentMatches.put(activeMatchMatch.getId(), activeMatchMatch);
         return activeMatchMatch;
     }
 
+    // TODO: Этот метод должен выполняться в транзакции.
     public UUID createMatch(String firstName, String secondName) {
         String normalizedFirstName = playerNameValidator.normalizeAndValidate(firstName);
         String normalizedSecondName = playerNameValidator.normalizeAndValidate(secondName);
@@ -59,15 +82,23 @@ public class MatchesService {
         return startMatch(firstPlayer, secondPlayer).getId();
     }
 
+    // TODO: Валидацию стоит запускать из контроллера — как можно ближе ко входу проверяемых данных в приложение.
     public MatchScoreResponseDto addPoint(UUID id, String name) {
+
+        // Тело блока if всегда нужно оборачивать в {}
         if (id == null)
             throw new ValidationException();
+
+        // Тело блока if всегда нужно оборачивать в {}
         if (name == null || name.isBlank())
+
+            // Сообщения в исключениях принято писать на английском языке.
             throw new ValidationException("Имя обязательно");
 
         String normalizedName = playerNameValidator.normalizeAndValidate(name);
         ActiveMatch currentMatch = currentMatches.get(id);
 
+        // Тело блока if всегда нужно оборачивать в {}
         if (currentMatch == null)
             throw new NotFoundException(id);
 
@@ -85,6 +116,9 @@ public class MatchesService {
                 try {
                     saveFinishedMatch(currentMatch);
                 } finally {
+
+                    // TODO: Даже если сохранение матча не произойдёт, он будет удалён из внутреннего хранилища.
+                        // Удалять объект из currentMatches нужно ПОСЛЕ УСПЕШНОГО сохранения в БД (без finally).
                     currentMatches.remove(id);
                 }
             }
@@ -93,6 +127,8 @@ public class MatchesService {
         return toMatchScoreResponseDto(currentMatch);
     }
 
+    // TODO: Этот метод должен выполняться в транзакции
+        // (и при этом не вызываться из этого же сервиса, чтобы избежать self-invocation).
     private void saveFinishedMatch(ActiveMatch currentMatch) {
         Match match = new Match(
                 currentMatch.getPlayer(Side.FIRST),
@@ -103,6 +139,7 @@ public class MatchesService {
 
     }
 
+    // Метод не является частью публичного контракта класса, поэтому должен быть private.
     public PlayerScoreDto toPlayerScoreDto(ActiveMatch currentMatch, Side side) {
         PlayerScoreDto dto = new PlayerScoreDto();
 
@@ -125,6 +162,7 @@ public class MatchesService {
         return dto;
     }
 
+    // Метод не является частью публичного контракта класса, поэтому должен быть private.
     public MatchScoreResponseDto toMatchScoreResponseDto(ActiveMatch currentMatch) {
         MatchScoreResponseDto currentMatchResponseDto = new MatchScoreResponseDto();
 
@@ -144,6 +182,8 @@ public class MatchesService {
             throw new ValidationException();
         }
         ActiveMatch currentMatch = currentMatches.get(uuid);
+
+        // Правильнее проверять if (currentMatch == null) (как в addPoint).
         if (!currentMatches.containsKey(uuid)) {
             throw new NotFoundException(uuid);
         }
@@ -163,10 +203,17 @@ public class MatchesService {
 
     }
 
-
+    // TODO: Этот метод должен выполняться в транзакции (readOnly = true)
+    // Логику расчётов можно вынести во вспомогательные методы с понятными названиями. Это улучшит читаемость кода.
     public MatchesPageDto getFinishedMatchesPage(String name, int page) {
         String normalizedName = null;
         if (name != null && !name.isBlank()) {
+
+            // Лучше не делать нормализацию имени при поиске.
+                // Если пользователь в поиске по завершённым матчам введёт частичное имя
+                // (например, "Фед" для поиска "Федерер") или пробел,
+                // валидатор создания игрока может выбросить исключение валидации
+                // вместо того, чтобы просто вернуть пустой список матчей.
             normalizedName = playerNameValidator.normalizeAndValidate(name);
         }
 
@@ -183,11 +230,20 @@ public class MatchesService {
         int offset = (validPage - 1) * PAGE_SIZE;
 
         List<Match> matches;
+
+        // Если totalMatches == 0, то можно не делать запрос в БД, а сразу вернуть пустой список.
         if (normalizedName == null) {
             matches = matchDao.findFinished(PAGE_SIZE, offset);
         } else {
             matches = matchDao.findFinishedByPlayerName(normalizedName, PAGE_SIZE, offset);
         }
+
+        // Можно так:
+        /*
+        List<MatchDto> matchesOnPage = matches.stream()
+                .map(this::toMatchDto)
+                .toList();
+         */
         List<MatchDto> matchesOnPage = new ArrayList<>();
         for (Match match : matches) {
             matchesOnPage.add(toMatchDto(match));
@@ -201,6 +257,7 @@ public class MatchesService {
         return matchesPageDto;
     }
 
+    // Более понятным было бы название normalizePageNumber
     private int clampPage(int totalPages, int page) {
         if (totalPages == 0) {
             return 1;

@@ -11,7 +11,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @ComponentScan(basePackages = {
         "org.example.tennisscore.controller",
         "org.example.tennisscore.exception"
-})
+}) // Для единообразия с DatabaseConfig можно опустить имя атрибута basePackages.
 public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
